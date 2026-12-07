@@ -120,6 +120,28 @@ def main() -> None:
     entry_port = "N/A"
     origin_country = "N/A"
     manufacture_country = "N/A"
+    hazardous_waste_codes = [
+        "A101",
+        "B201",
+        "B202",
+        "B203",
+        "B204",
+        "B205",
+        "B206",
+        "B207",
+        "B208",
+        "B299",
+        "C301",
+        "C302",
+        "C303",
+        "C304",
+        "C305",
+        "C399",
+        "D401",
+        "D404",
+        "D405",
+        "D406",
+    ]
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
@@ -239,8 +261,10 @@ def main() -> None:
         page.get_by_role("button", name="SAVE PAGE").click()
 
         # Question before proceeding Module 2
+        # Question 1
         page.get_by_role("radio", name="Yes     No").first.click()
-        page.get_by_role("radio", name="Yes     No").nth(1).click()
+        # Question 2
+        page.get_by_role("radio").nth(3).click()
         page.get_by_role("button", name="Proceed to Module").click()
 
         # Module 2: RA 6969
@@ -271,7 +295,11 @@ def main() -> None:
 
 
         # B. Hazardous Waste Generator - Constantly present
-        page.locator("a:has(img#hw-generation-add)").click()
+        for hazardous_waste_code in hazardous_waste_codes:
+            page.locator("a:has(img#hw-generation-add)").click()
+            page.locator(
+                '[id^="hw_generation_row_"] [id="generation_hw_no[]"]'
+            ).last.select_option(hazardous_waste_code)
 
         # C. Hazardous Wastes Treater/Recycler - Dependent if they are a hazardous waste treater or recycler
         page.pause()
