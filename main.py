@@ -120,28 +120,34 @@ def main() -> None:
     entry_port = "N/A"
     origin_country = "N/A"
     manufacture_country = "N/A"
-    hazardous_waste_codes = [
-        "A101",
-        "B201",
-        "B202",
-        "B203",
-        "B204",
-        "B205",
-        "B206",
-        "B207",
-        "B208",
-        "B299",
-        "C301",
-        "C302",
-        "C303",
-        "C304",
-        "C305",
-        "C399",
-        "D401",
-        "D404",
-        "D405",
-        "D406",
-    ]
+    hazardous_waste_code = "A101"
+    # Other available codes: "B201", "B202", "B203", "B204", "B205",
+    # "B206", "B207", "B208", "B299", "C301", "C302", "C303", "C304",
+    # "C305", "C399", "D401", "D404", "D405", "D406"
+    generation_hw_class = "N/A"
+    generation_hw_nature = "Gas"
+    # Other available options: "Liquid", "Sludge", "Solid"
+    generation_hw_cataloguing = "Toxic (T)"
+    # Other available options: "Corrosive (C)", "Reactive (R)", "Flammable (F)",
+    # "T/C", "T/R", "T/F", "C/R", "C/F", "R/F", "T/C/R", "T/C/F",
+    # "T/R/F", "C/R/F"
+    generation_hw_prev_report_qty = "N/A"
+    generation_hw_generated_qty = "N/A"
+    wstd_hw_treated_qty = "N/A"
+    wstd_tsd_location = "N/A"
+    wstd_storage_name = "N/A"
+    wstd_storage_method = "N/A"
+    wstd_transporter_id = "N/A"
+    wstd_transporter_name = "N/A"
+    wstd_transporter_date = "N/A"
+    wstd_treater_id = "N/A"
+    wstd_treater_name = "N/A"
+    wstd_treater_method = "N/A"
+    wstd_treater_date = "N/A"
+    wstd_disposal_id = "N/A"
+    wstd_disposal_name = "N/A"
+    wstd_disposal_method = "N/A"
+    wstd_disposal_date = "N/A"
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
@@ -295,13 +301,33 @@ def main() -> None:
 
 
         # B. Hazardous Waste Generator - Constantly present
-        for hazardous_waste_code in hazardous_waste_codes:
-            page.locator("a:has(img#hw-generation-add)").click()
-            page.locator(
-                '[id^="hw_generation_row_"] [id="generation_hw_no[]"]'
-            ).last.select_option(hazardous_waste_code)
+        page.locator("a:has(img#hw-generation-add)").click()
+        page.locator("#hw_generation_row_1 [id=\"generation_hw_no[]\"]").select_option(hazardous_waste_code)
+        page.locator("#hw_generation_row_1 input[name=\"generation_hw_class[]\"]").fill(generation_hw_class)
+        page.locator("#hw_generation_row_1 [id=\"generation_hw_nature[]\"]").select_option(generation_hw_nature)
+        page.locator("#hw_generation_row_1 [id=\"generation_hw_cataloguing[]\"]").select_option(generation_hw_cataloguing)
+        page.locator("#hw_generation_row_1 input[name=\"generation_hw_prev_report_qty[]\"]").fill(generation_hw_prev_report_qty)
+        page.locator("#hw_generation_row_1 input[name=\"generation_hw_generated_qty[]\"]").fill(generation_hw_generated_qty)
 
         # C. Hazardous Wastes Treater/Recycler - Dependent if they are a hazardous waste treater or recycler
+        page.locator("a:has(img#hw-wstd-add)").click()
+        page.locator('[id="wstd_hw_no[]"]').first.select_option(hazardous_waste_code)
+        page.locator('input[name="wstd_hw_treated_qty[]"]').first.fill(wstd_hw_treated_qty)
+        page.locator('input[name="wstd_tsd_location[]"]').first.fill(wstd_tsd_location)
+        page.locator('input[name="wstd_storage_name[]"]').first.fill(wstd_storage_name)
+        page.locator('input[name="wstd_storage_method[]"]').first.fill(wstd_storage_method)
+        page.locator('input[name="wstd_transporter_id[]"]').first.fill(wstd_transporter_id)
+        page.locator('input[name="wstd_transporter_name[]"]').first.fill(wstd_transporter_name)
+        page.locator('input[name="wstd_transporter_date[]"]').first.fill(wstd_transporter_date)
+        page.locator('input[name="wstd_treater_id[]"]').first.fill(wstd_treater_id)
+        page.locator('input[name="wstd_treater_name[]"]').first.fill(wstd_treater_name)
+        page.locator('input[name="wstd_treater_method[]"]').first.fill(wstd_treater_method)
+        page.locator('input[name="wstd_treater_date[]"]').first.fill(wstd_treater_date)
+        page.locator('input[name="wstd_disposal_id[]"]').first.fill(wstd_disposal_id)
+        page.locator('input[name="wstd_disposal_name[]"]').first.fill(wstd_disposal_name)
+        page.locator('input[name="wstd_disposal_method[]"]').first.fill(wstd_disposal_method)
+        page.locator('input[name="wstd_disposal_date[]"]').first.fill(wstd_disposal_date)
+
         page.pause()
 
         browser.close()
