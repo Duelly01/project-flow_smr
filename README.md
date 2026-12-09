@@ -19,4 +19,4 @@ python main.py
 
 Edit the URL and browser actions in `main.py` to automate your page. Set
 `headless=False` in `playwright.chromium.launch()` to watch the browser while it
-runs.
+runs. Update the SMR form defaults and reporting period in `variables.py`.
