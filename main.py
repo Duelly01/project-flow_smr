@@ -27,6 +27,7 @@ def load_credentials() -> tuple[str, str]:
 
 def main() -> None:
     email, password = load_credentials()
+    google_sheet_data = variables.load_from_google_sheet()
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)

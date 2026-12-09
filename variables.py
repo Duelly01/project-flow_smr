@@ -246,26 +246,31 @@ report_year = "2026"
 report_quarter = "4th Quarter"
 
 
-_DEFAULTS = {
-    name: value
-    for name, value in globals().copy().items()
-    if not name.startswith("_") and isinstance(value, str)
-}
+GOOGLE_SHEET_TABS = (
+    "Company Mastersheet",
+    "Module 1: Company Directory",
+    "Module 2: RA 6969",
+    "Module 3: RA 9275",
+    "Module 4: RA 8749 (Air Pollution)",
+    "Module 5: PD 1586",
+)
 
 
-def load_from_google_sheet() -> None:
-    """Override form defaults with values from the configured Google Sheet."""
+def load_from_google_sheet() -> dict[str, list[list[str]]]:
+    """Load raw rows from the configured Google Sheet tabs."""
     spreadsheet_id = os.environ.get("GOOGLE_SHEETS_ID")
     if not spreadsheet_id:
-        return
+        return {}
 
-    worksheet_name = os.environ.get("GOOGLE_SHEETS_WORKSHEET", "Variables")
+    # Loads the Google Cloud API Account Credentials
     credentials_path = Path(
         os.environ.get(
             "GOOGLE_APPLICATION_CREDENTIALS",
-            Path(__file__).with_name("service-account.json"),
+            Path(__file__).with_name("credentials.json"),
         )
     )
+
+    # Error handling if the google application credentials is not found
     if not credentials_path.is_file():
         raise FileNotFoundError(
             f"Google service-account credentials not found: {credentials_path}"
@@ -275,28 +280,16 @@ def load_from_google_sheet() -> None:
         filename=str(credentials_path),
         scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"],
     )
-    worksheet = client.open_by_key(spreadsheet_id).worksheet(worksheet_name)
-    rows = worksheet.get_all_values()
-    if not rows or rows[0][:2] != ["variable", "value"]:
+    spreadsheet = client.open_by_key(spreadsheet_id)
+
+    worksheets = {worksheet.title: worksheet for worksheet in spreadsheet.worksheets()}
+    missing_tabs = [name for name in GOOGLE_SHEET_TABS if name not in worksheets]
+    if missing_tabs:
         raise ValueError(
-            'The Google Sheet must start with the headers "variable" and "value".'
+            "Google Sheet is missing required tabs: " + ", ".join(missing_tabs)
         )
 
-    updates = {}
-    for row_number, row in enumerate(rows[1:], start=2):
-        if not row or not any(cell.strip() for cell in row):
-            continue
-
-        name = row[0].strip()
-        if not name:
-            raise ValueError(f"Google Sheet row {row_number} has no variable name.")
-        if name not in _DEFAULTS:
-            raise ValueError(
-                f"Google Sheet row {row_number} names unknown variable {name!r}."
-            )
-        if name in updates:
-            raise ValueError(f"Google Sheet contains duplicate variable {name!r}.")
-
-        updates[name] = row[1] if len(row) > 1 else ""
-
-    globals().update(updates)
+    return {
+        name: worksheets[name].get_all_values()
+        for name in GOOGLE_SHEET_TABS
+    }
