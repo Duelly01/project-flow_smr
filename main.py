@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
 import variables
 from sheet_inspector import print_worksheet_data
@@ -29,12 +29,41 @@ def load_credentials() -> tuple[str, str, str]:
     return email, password, company
 
 
+def fill_hazardous_waste_generation(
+    page: Page, hazardous_waste_rows: list[dict[str, str]]
+) -> None:
+    for row_number, values in enumerate(hazardous_waste_rows, start=1):
+        page.locator("a:has(img#hw-generation-add)").click()
+        row_selector = f"#hw_generation_row_{row_number}"
+        page.locator(
+            f'{row_selector} [id="generation_hw_no[]"]'
+        ).select_option(values["hazardous_waste_code"])
+        page.locator(
+            f'{row_selector} input[name="generation_hw_class[]"]'
+        ).fill(values["generation_hw_class"])
+        page.locator(
+            f'{row_selector} [id="generation_hw_nature[]"]'
+        ).select_option(values["generation_hw_nature"])
+        page.locator(
+            f'{row_selector} [id="generation_hw_cataloguing[]"]'
+        ).select_option(values["generation_hw_cataloguing"])
+        page.locator(
+            f'{row_selector} input[name="generation_hw_prev_report_qty[]"]'
+        ).fill(values["generation_hw_prev_report_qty"])
+        page.locator(
+            f'{row_selector} input[name="generation_hw_generated_qty[]"]'
+        ).fill(values["generation_hw_generated_qty"])
+
+
 def main() -> None:
     email, password, company = load_credentials()
     google_sheet_data = variables.load_from_google_sheet()
     print_worksheet_data(google_sheet_data, company)
     variables.load_module_1_company_values(company, google_sheet_data)
     is_importer, is_hazardous_waste_treater = variables.load_module_2_flags(
+        company, google_sheet_data
+    )
+    hazardous_waste_rows = variables.load_module_2_hazardous_waste_rows(
         company, google_sheet_data
     )
 
@@ -160,13 +189,7 @@ def main() -> None:
 
 
         # B. Hazardous Waste Generator - Constantly present
-        page.locator("a:has(img#hw-generation-add)").click()
-        page.locator("#hw_generation_row_1 [id=\"generation_hw_no[]\"]").select_option(variables.hazardous_waste_code)
-        page.locator("#hw_generation_row_1 input[name=\"generation_hw_class[]\"]").fill(variables.generation_hw_class)
-        page.locator("#hw_generation_row_1 [id=\"generation_hw_nature[]\"]").select_option(variables.generation_hw_nature)
-        page.locator("#hw_generation_row_1 [id=\"generation_hw_cataloguing[]\"]").select_option(variables.generation_hw_cataloguing)
-        page.locator("#hw_generation_row_1 input[name=\"generation_hw_prev_report_qty[]\"]").fill(variables.generation_hw_prev_report_qty)
-        page.locator("#hw_generation_row_1 input[name=\"generation_hw_generated_qty[]\"]").fill(variables.generation_hw_generated_qty)
+        fill_hazardous_waste_generation(page, hazardous_waste_rows)
 
         # C. Hazardous Wastes Treater/Recycler - Dependent if they are a hazardous waste treater or recycler
         page.locator("a:has(img#hw-wstd-add)").click()

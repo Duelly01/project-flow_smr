@@ -96,7 +96,9 @@ total_prod_output_quarter = "N/A"
 total_water_quarter = "N/A"
 total_electric_quarter = "N/A"
 
-# Module 2: 
+# Module 2: RA 6969
+
+# These variables are only used if the client is a transporter.
 cco_report_row_1 = "HFCs"
 # Other options include Arsenic & As Compounds, Asbestos, Cyanide & CN
 # Compounds, Mercury & Hg Compounds, Lead & Pb Compounds, PCBs, ODS,
@@ -114,16 +116,17 @@ arrival_date = "2000-01-01"
 entry_port = "N/A"
 origin_country = "N/A"
 manufacture_country = "N/A"
+
+# B. Hazardous Waste Generator
 hazardous_waste_code = "A101"
-# Other available codes: B201-B208, B299, C301-C305, C399, D401, D404-D406.
 generation_hw_class = "N/A"
 generation_hw_nature = "Gas"
 # Other options: Liquid, Sludge, Solid.
 generation_hw_cataloguing = "Toxic (T)"
-# Other options include Corrosive (C), Reactive (R), Flammable (F), and
-# combinations of these classifications.
+# Other options include Corrosive (C), Reactive (R), Flammable (F), and combinations.
 generation_hw_prev_report_qty = "N/A"
 generation_hw_generated_qty = "N/A"
+
 wstd_hw_treated_qty = "N/A"
 wstd_tsd_location = "N/A"
 wstd_storage_name = "N/A"
@@ -347,6 +350,16 @@ MODULE_1_COLUMN_ALIASES = {
     "Transporter Registration Expiry Date": ("Transporater Registration Expiry Date",),
 }
 
+MODULE_2_HAZARDOUS_WASTE_COLUMNS = {
+    "Hazardous Waste Number": "hazardous_waste_code",
+    "Hazardous Waste Class": "generation_hw_class",
+    "Hazardous Waste Nature": "generation_hw_nature",
+    "Hazardous Waste Cataloguing": "generation_hw_cataloguing",
+    "Remaining Hazardous Waste from Previous Reports": "generation_hw_prev_report_qty",
+    "Hazardous Waste Generated for the Quarter": "generation_hw_generated_qty",
+}
+MAX_HAZARDOUS_WASTE_INSTANCES = 10
+
 
 def load_from_google_sheet() -> dict[str, list[list[str]]]:
     """Load raw rows from the configured Google Sheet tabs."""
@@ -471,6 +484,80 @@ def load_module_2_flags(
         values.append(value == "true")
 
     return values[0], values[1]
+
+
+def load_module_2_hazardous_waste_rows(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> list[dict[str, str]]:
+    """Load one row of hazardous-waste values for each configured instance."""
+    normalized_headers, company_row = _find_company_row(
+        "Module 2: RA 6969", company_name, worksheet_data
+    )
+    count_column = normalized_headers.get("hazardous waste count")
+    if count_column is None:
+        raise ValueError(
+            "Google Sheet's Module 2 tab is missing the 'Hazardous Waste Count' column."
+        )
+    if count_column >= len(company_row):
+        raise ValueError("The Module 2 company row has no hazardous-waste count value.")
+
+    count_value = company_row[count_column].strip()
+    if count_value:
+        try:
+            instance_count = int(count_value)
+        except ValueError as error:
+            raise ValueError(
+                "The Module 2 'Hazardous Waste Count' value must be an integer."
+            ) from error
+    else:
+        instance_count = 1
+
+    if not 1 <= instance_count <= MAX_HAZARDOUS_WASTE_INSTANCES:
+        raise ValueError(
+            "The Module 2 'Hazardous Waste Count' must be between 1 and "
+            f"{MAX_HAZARDOUS_WASTE_INSTANCES}."
+        )
+
+    default_values = {
+        variable_name: globals()[variable_name]
+        for variable_name in MODULE_2_HAZARDOUS_WASTE_COLUMNS.values()
+    }
+    instance_columns: list[dict[str, int]] = []
+    for instance_number in range(1, instance_count + 1):
+        columns: dict[str, int] = {}
+        for column_name in MODULE_2_HAZARDOUS_WASTE_COLUMNS:
+            header = f"{column_name} ({instance_number})"
+            column_index = normalized_headers.get(_normalize_sheet_text(header))
+            if (
+                column_index is None
+                and instance_number == 1
+                and column_name == "Hazardous Waste Cataloguing"
+            ):
+                column_index = normalized_headers.get(
+                    _normalize_sheet_text(column_name)
+                )
+            if column_index is None:
+                raise ValueError(
+                    f"Google Sheet's Module 2 tab is missing the {header!r} column."
+                )
+            columns[column_name] = column_index
+        instance_columns.append(columns)
+
+    hazardous_waste_rows = []
+    for columns in instance_columns:
+        instance_values = {}
+        for column_name, variable_name in MODULE_2_HAZARDOUS_WASTE_COLUMNS.items():
+            column_index = columns[column_name]
+            value = (
+                company_row[column_index].strip()
+                if column_index < len(company_row)
+                else ""
+            )
+            instance_values[variable_name] = value or default_values[variable_name]
+        hazardous_waste_rows.append(instance_values)
+
+    globals().update(hazardous_waste_rows[0])
+    return hazardous_waste_rows
 
 
 def _find_company_row(
