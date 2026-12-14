@@ -3,9 +3,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import variables
+from sheet_inspector import print_worksheet_data
 
 
-def load_credentials() -> tuple[str, str]:
+def load_credentials() -> tuple[str, str, str]:
     credentials_path = Path(__file__).with_name("credentials.json")
     if not credentials_path.is_file():
         raise FileNotFoundError(
@@ -14,20 +15,24 @@ def load_credentials() -> tuple[str, str]:
 
     import json
 
-    with credentials_path.open(encoding="utf-8") as credentials_file:
+    with credentials_path.open(encoding="utf-8-sig") as credentials_file:
         credentials = json.load(credentials_file)
 
     email = credentials.get("email")
     password = credentials.get("password")
+    company = credentials.get("company")
     if not email or not password:
         raise ValueError("Set both email and password in credentials.json.")
+    if not isinstance(company, str) or not company.strip():
+        raise ValueError("Set a non-empty company name in credentials.json.")
 
-    return email, password
+    return email, password, company
 
 
 def main() -> None:
-    email, password = load_credentials()
+    email, password, company = load_credentials()
     google_sheet_data = variables.load_from_google_sheet()
+    print_worksheet_data(google_sheet_data, company)
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)

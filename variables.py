@@ -1,43 +1,67 @@
 """Default values used to populate the SMR form."""
 
+import json
 import os
 from pathlib import Path
 
 import gspread
 
+# Module 1: DENR Permits/Licenses/Clearances
 pd984_ac_no_permits = "N/A"
 pd984_ac_no_issue_date = "2000-01-01"
 pd984_ac_no_expiry_date = "2000-01-01"
+
+# Discharge Permit
 pd984_po_no_permits = "N/A"
 pd984_po_no_issue_date = "2000-01-01"
 pd984_po_no_expiry_date = "2000-01-01"
+
+# ECC/CNC Permit
 pd1586_ecc_permits = "N/A"
 pd1586_ecc_issue_date = "2000-01-01"
 pd1586_ecc_expiry_date = "2000-01-01"
+
+# Hazardous Waste Generator ID
 ra6969_denr_reg_id_permits = "N/A"
 ra6969_denr_reg_id_issue_date = "2000-01-01"
 ra6969_denr_reg_id_expiry_date = "2000-01-01"
+
+# Transporter Registration
 ra6969_trans_reg_permits = "N/A"
 ra6969_trans_reg_issue_date = "2000-01-01"
 ra6969_trans_reg_expiry_date = "2000-01-01"
+
+# TSD Registration
 ra6969_tsd_reg_permits = "N/A"
 ra6969_tsd_reg_issue_date = "2000-01-01"
 ra6969_tsd_reg_expiry_date = "2000-01-01"
+
+# CCO Registry
 ra6969_cco_permits = "N/A"
 ra6969_cco_issue_date = "2000-01-01"
 ra6969_cco_expiry_date = "2000-01-01"
+
+# Importation Clearance Number (ICN)
 ra6969_icn_permits = "N/A"
 ra6969_icn_issue_date = "2000-01-01"
 ra6969_icn_expiry_date = "2000-01-01"
+
+# Permit to Transport (PTT)
 ra6969_ptt_permits = "N/A"
 ra6969_ptt_issue_date = "2000-01-01"
 ra6969_ptt_expiry_date = "2000-01-01"
+
+# Small Quantity Importation (SQI)
 ra6969_sqi_permits = "N/A"
 ra6969_sqi_issue_date = "2000-01-01"
 ra6969_sqi_expiry_date = "2000-01-01"
+
+# Priority Chemical List (PCL)
 ra6969_pcl_permits = "N/A"
 ra6969_pcl_issue_date = "2000-01-01"
 ra6969_pcl_expiry_date = "2000-01-01"
+
+#
 ra6969_piccs_permits = "N/A"
 ra6969_piccs_issue_date = "2000-01-01"
 ra6969_piccs_expiry_date = "2000-01-01"
@@ -255,10 +279,12 @@ GOOGLE_SHEET_TABS = (
     "Module 5: PD 1586",
 )
 
+DEFAULT_GOOGLE_SHEET_ID = "17rP5gMgMhnkvLpFeBKgzOGZmFRsOL6m5rwT41Surqh4"
+
 
 def load_from_google_sheet() -> dict[str, list[list[str]]]:
     """Load raw rows from the configured Google Sheet tabs."""
-    spreadsheet_id = os.environ.get("GOOGLE_SHEETS_ID")
+    spreadsheet_id = os.environ.get("GOOGLE_SHEETS_ID") or DEFAULT_GOOGLE_SHEET_ID
     if not spreadsheet_id:
         return {}
 
@@ -276,8 +302,11 @@ def load_from_google_sheet() -> dict[str, list[list[str]]]:
             f"Google service-account credentials not found: {credentials_path}"
         )
 
-    client = gspread.service_account(
-        filename=str(credentials_path),
+    with credentials_path.open(encoding="utf-8-sig") as credentials_file:
+        credentials_info = json.load(credentials_file)
+
+    client = gspread.service_account_from_dict(
+        credentials_info,
         scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"],
     )
     spreadsheet = client.open_by_key(spreadsheet_id)

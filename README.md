@@ -23,8 +23,9 @@ runs. Update the SMR form defaults and reporting period in `variables.py`.
 
 ## Google Sheets data
 
-Set `GOOGLE_SHEETS_ID` to the spreadsheet ID. The script reads raw rows from
-the `Company Mastersheet` and Modules 1–5 tabs into `google_sheet_data` in
-`main()`; form-field mapping is not configured yet. Service-account credentials
-default to `credentials.json`; set `GOOGLE_APPLICATION_CREDENTIALS` to use a
-different file.
+Set `GOOGLE_SHEETS_ID` to the spreadsheet ID. The script reads the
+`Company Mastersheet` and Modules 1–5 tabs into `google_sheet_data` in `main()`,
+but prints only rows matching the `company` value in `credentials.json` from
+the `Company Mastersheet`; any password cell is redacted. Service-account
+credentials default to `credentials.json`; set `GOOGLE_APPLICATION_CREDENTIALS`
+to use a different file.
