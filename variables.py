@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 
 import gspread
@@ -61,30 +62,41 @@ ra6969_pcl_permits = "N/A"
 ra6969_pcl_issue_date = "2000-01-01"
 ra6969_pcl_expiry_date = "2000-01-01"
 
-#
+# PICCS (always N/A for now, since PICCS is no longer used in the Philippines)
 ra6969_piccs_permits = "N/A"
 ra6969_piccs_issue_date = "2000-01-01"
 ra6969_piccs_expiry_date = "2000-01-01"
+
+# PMPIN
 ra6969_pmpin_permits = "N/A"
 ra6969_pmpin_issue_date = "2000-01-01"
 ra6969_pmpin_expiry_date = "2000-01-01"
+
+# RA 8749 (Clean Air Act) Permits
 ra8749_ac_no_permits = "N/A"
 ra8749_ac_no_issue_date = "2000-01-01"
 ra8749_ac_no_expiry_date = "2000-01-01"
+
+# Permit to Operate
 ra8749_pnp_permits = "N/A"
 ra8749_pnp_issue_date = "2000-01-01"
 ra8749_pnp_expiry_date = "2000-01-01"
+
+# Operation
 avg_operating_hours_day = "N/A"
 avg_operating_days_week = "N/A"
 avg_operating_shift_day = "N/A"
 max_operating_hours_day = "N/A"
 max_operating_days_week = "N/A"
 max_operating_shift_day = "N/A"
+
+# Operation/Production/Quality
 avg_prod_output = "N/A"
 total_prod_output_quarter = "N/A"
 total_water_quarter = "N/A"
 total_electric_quarter = "N/A"
 
+# Module 2: 
 cco_report_row_1 = "HFCs"
 # Other options include Arsenic & As Compounds, Asbestos, Cyanide & CN
 # Compounds, Mercury & Hg Compounds, Lead & Pb Compounds, PCBs, ODS,
@@ -281,6 +293,60 @@ GOOGLE_SHEET_TABS = (
 
 DEFAULT_GOOGLE_SHEET_ID = "17rP5gMgMhnkvLpFeBKgzOGZmFRsOL6m5rwT41Surqh4"
 
+MODULE_1_COLUMN_TO_VARIABLE = {
+    "Discharge Permit Number": "pd984_po_no_permits",
+    "Discharge Permit Date Issued": "pd984_po_no_issue_date",
+    "Discharge Permit Expiry Date": "pd984_po_no_expiry_date",
+    "ECC/CNC Number": "pd1586_ecc_permits",
+    "ECC/CNC Date Issued": "pd1586_ecc_issue_date",
+    "ECC/CNC Expiry Date": "pd1586_ecc_expiry_date",
+    "DENR Registry ID Number": "ra6969_denr_reg_id_permits",
+    "DENR Registry ID Date Issued": "ra6969_denr_reg_id_issue_date",
+    "DENR Registry ID Expiry Date": "ra6969_denr_reg_id_expiry_date",
+    "Transporter Registration Number": "ra6969_trans_reg_permits",
+    "Transporter Registration Date Issued": "ra6969_trans_reg_issue_date",
+    "Transporter Registration Expiry Date": "ra6969_trans_reg_expiry_date",
+    "TSD Registration Number": "ra6969_tsd_reg_permits",
+    "TSD Registration Date Issued": "ra6969_tsd_reg_issue_date",
+    "TSD Registration Expiry Date": "ra6969_tsd_reg_expiry_date",
+    "CCO Registry Number": "ra6969_cco_permits",
+    "CCO Registry Date Issued": "ra6969_cco_issue_date",
+    "CCO Registry Expiry Date": "ra6969_cco_expiry_date",
+    "Importance Clearance Number": "ra6969_icn_permits",
+    "Importance Clearance Date Issued": "ra6969_icn_issue_date",
+    "Importance Clearance Expiry Date": "ra6969_icn_expiry_date",
+    "Permit to Transport Number": "ra6969_ptt_permits",
+    "Permit to Transport Date Issued": "ra6969_ptt_issue_date",
+    "Permit to Transport Expiry Date": "ra6969_ptt_expiry_date",
+    "Small Quantity Importation Number": "ra6969_sqi_permits",
+    "Small Quantity Importation Date Issued": "ra6969_sqi_issue_date",
+    "Small Quantity Importation Expiry Date": "ra6969_sqi_expiry_date",
+    "Priority Chemical List Number": "ra6969_pcl_permits",
+    "Priority Chemical List Date Issued": "ra6969_pcl_issue_date",
+    "Priority Chemical List Expiry Date": "ra6969_pcl_expiry_date",
+    "PMPIN Number": "ra6969_pmpin_permits",
+    "PMPIN Date Issued": "ra6969_pmpin_issue_date",
+    "PMPIN Expiry Date": "ra6969_pmpin_expiry_date",
+    "PO Permit Number": "ra8749_pnp_permits",
+    "PO Permit Date Issued": "ra8749_pnp_issue_date",
+    "PO Permit Expiry Date": "ra8749_pnp_expiry_date",
+    "Average Operating Hours/Day": "avg_operating_hours_day",
+    "Average Operating Days/Week": "avg_operating_days_week",
+    "Average Number of Shift/Day": "avg_operating_shift_day",
+    "Maximum Operating Hours/Day": "max_operating_hours_day",
+    "Maximum Operating Days/Week": "max_operating_days_week",
+    "Maximum Number of Shift/Day": "max_operating_shift_day",
+    "Average Daily Production Output": "avg_prod_output",
+    "Total Output this Quarter": "total_prod_output_quarter",
+    "Total Water Consumption this Quarter (cubic meters)": "total_water_quarter",
+    "Total Electric Consumption this Quarter (kWh)": "total_electric_quarter",
+}
+
+MODULE_1_COLUMN_ALIASES = {
+    "Transporter Registration Date Issued": ("Transporter Registraton Date Issued",),
+    "Transporter Registration Expiry Date": ("Transporater Registration Expiry Date",),
+}
+
 
 def load_from_google_sheet() -> dict[str, list[list[str]]]:
     """Load raw rows from the configured Google Sheet tabs."""
@@ -322,3 +388,151 @@ def load_from_google_sheet() -> dict[str, list[list[str]]]:
         name: worksheets[name].get_all_values()
         for name in GOOGLE_SHEET_TABS
     }
+
+
+def load_module_1_company_values(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> dict[str, str]:
+    """Load mapped Module 1 values for the single matching company row."""
+    normalized_headers, row = _find_company_row(
+        "Module 1: Company Directory", company_name, worksheet_data
+    )
+
+    column_indexes: dict[str, int] = {}
+    missing_columns = []
+    for column_name in MODULE_1_COLUMN_TO_VARIABLE:
+        candidates = (
+            column_name,
+            *MODULE_1_COLUMN_ALIASES.get(column_name, ()),
+        )
+        column_index = next(
+            (
+                normalized_headers[_normalize_sheet_text(candidate)]
+                for candidate in candidates
+                if _normalize_sheet_text(candidate) in normalized_headers
+            ),
+            None,
+        )
+        if column_index is None:
+            missing_columns.append(column_name)
+        else:
+            column_indexes[column_name] = column_index
+
+    if missing_columns:
+        raise ValueError(
+            "Google Sheet's Module 1 tab is missing mapped columns: "
+            + ", ".join(missing_columns)
+        )
+
+    values: dict[str, str] = {}
+    for column_name, variable_name in MODULE_1_COLUMN_TO_VARIABLE.items():
+        column_index = column_indexes[column_name]
+        value = row[column_index].strip() if column_index < len(row) else ""
+        if not value:
+            continue
+        if variable_name.endswith(("_issue_date", "_expiry_date")):
+            if value.casefold() in {"n/a", "na", "none", "-"}:
+                continue
+            value = _normalize_sheet_date(value, column_name)
+        values[variable_name] = value
+
+    globals().update(values)
+    return values
+
+
+def load_module_2_flags(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> tuple[bool, bool]:
+    """Load the importer and hazardous-waste-treater flags for the company."""
+    normalized_headers, row = _find_company_row(
+        "Module 2: RA 6969", company_name, worksheet_data
+    )
+    boolean_headers = (
+        "is the client an importer?",
+        "is the client a hazardous waste treater?",
+    )
+    values: list[bool] = []
+    for header in boolean_headers:
+        column_index = normalized_headers.get(header)
+        if column_index is None:
+            raise ValueError(
+                f"Google Sheet's Module 2 tab is missing the {header!r} column."
+            )
+        if column_index >= len(row):
+            raise ValueError(
+                f"Google Sheet's Module 2 row has no value for {header!r}."
+            )
+
+        value = row[column_index].strip().casefold()
+        if value not in {"true", "false"}:
+            raise ValueError(
+                f"Google Sheet's Module 2 value for {header!r} must be true or false."
+            )
+        values.append(value == "true")
+
+    return values[0], values[1]
+
+
+def _find_company_row(
+    tab_name: str,
+    company_name: str,
+    worksheet_data: dict[str, list[list[str]]],
+) -> tuple[dict[str, int], list[str]]:
+    if not company_name.strip():
+        raise ValueError("The configured company name must not be empty.")
+
+    rows = worksheet_data.get(tab_name, [])
+    header_row_index = next(
+        (
+            index
+            for index, row in enumerate(rows)
+            if any(_normalize_sheet_text(cell) == "company name" for cell in row)
+        ),
+        None,
+    )
+    if header_row_index is None:
+        raise ValueError(
+            f"Google Sheet's {tab_name!r} tab has no 'Company Name' header row."
+        )
+
+    normalized_headers = {
+        _normalize_sheet_text(header): index
+        for index, header in enumerate(rows[header_row_index])
+    }
+    company_column = normalized_headers["company name"]
+    expected_company = _normalize_sheet_text(company_name)
+    matching_rows = [
+        row
+        for row in rows[header_row_index + 1 :]
+        if company_column < len(row)
+        and _normalize_sheet_text(row[company_column]) == expected_company
+    ]
+    if not matching_rows:
+        raise ValueError(
+            f"The company in credentials.json does not match any company "
+            f"in the Google Sheet's {tab_name!r} tab."
+        )
+    if len(matching_rows) > 1:
+        raise ValueError(
+            f"The company in credentials.json matches multiple rows in the "
+            f"Google Sheet's {tab_name!r} tab."
+        )
+
+    return normalized_headers, matching_rows[0]
+
+
+def _normalize_sheet_text(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
+def _normalize_sheet_date(value: str, column_name: str) -> str:
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        try:
+            return datetime.strptime(value, "%d/%m/%Y").date().isoformat()
+        except ValueError as error:
+            raise ValueError(
+                f"Unsupported date value in Google Sheet column {column_name!r}; "
+                "expected YYYY-MM-DD or DD/MM/YYYY."
+            ) from error

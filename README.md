@@ -28,4 +28,8 @@ Set `GOOGLE_SHEETS_ID` to the spreadsheet ID. The script reads the
 but prints only rows matching the `company` value in `credentials.json` from
 the `Company Mastersheet`; any password cell is redacted. Service-account
 credentials default to `credentials.json`; set `GOOGLE_APPLICATION_CREDENTIALS`
-to use a different file.
+to use a different file. After matching the company, Module 1's mapped columns
+populate the corresponding form variables; date values are normalized to
+`YYYY-MM-DD`. Module 2 reads the importer and hazardous-waste-treater Boolean
+columns by header from the matching company row to select the corresponding
+radio answers.

@@ -33,6 +33,10 @@ def main() -> None:
     email, password, company = load_credentials()
     google_sheet_data = variables.load_from_google_sheet()
     print_worksheet_data(google_sheet_data, company)
+    variables.load_module_1_company_values(company, google_sheet_data)
+    is_importer, is_hazardous_waste_treater = variables.load_module_2_flags(
+        company, google_sheet_data
+    )
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
@@ -118,9 +122,15 @@ def main() -> None:
 
         # Question before proceeding Module 2
         # Question 1
-        page.get_by_role("radio", name="Yes     No").first.click()
+        if is_importer:
+            page.get_by_role("radio", name="Yes     No").first.click()
+        else:
+            page.get_by_role("radio").nth(1).click()
         # Question 2
-        page.get_by_role("radio").nth(3).click()
+        if is_hazardous_waste_treater:
+            page.get_by_role("radio", name="Yes     No").nth(1).click()
+        else:
+            page.get_by_role("radio").nth(3).click()
         page.get_by_role("button", name="Proceed to Module").click()
 
 
