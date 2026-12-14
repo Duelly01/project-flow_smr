@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -503,12 +504,17 @@ def load_module_2_hazardous_waste_rows(
 
     count_value = company_row[count_column].strip()
     if count_value:
-        try:
-            instance_count = int(count_value)
-        except ValueError as error:
+        count_match = re.fullmatch(
+            r"(\d+)(?:\s+hazardous\s+wastes?)?",
+            count_value,
+            flags=re.IGNORECASE,
+        )
+        if count_match is None:
             raise ValueError(
-                "The Module 2 'Hazardous Waste Count' value must be an integer."
-            ) from error
+                "The Module 2 'Hazardous Waste Count' must be an integer, "
+                "optionally followed by 'Hazardous Waste(s)'."
+            )
+        instance_count = int(count_match.group(1))
     else:
         instance_count = 1
 
