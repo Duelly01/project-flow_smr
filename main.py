@@ -60,57 +60,24 @@ def fill_hazardous_waste_treatment(
 ) -> None:
     for row_index, values in enumerate(hazardous_waste_rows):
         page.locator("a:has(img#hw-wstd-add)").click()
-        page.locator('[id="wstd_hw_no[]"]').nth(row_index).select_option(
-            values["hazardous_waste_code"]
-        )
-        page.locator('[id="wstd_hw_class[]"]').nth(row_index).fill(
-            values["generation_hw_class"]
-        )
-        page.locator('input[name="wstd_hw_treated_qty[]"]').nth(row_index).fill(
-            variables.wstd_hw_treated_qty
-        )
-        page.locator('input[name="wstd_tsd_location[]"]').nth(row_index).fill(
-            variables.wstd_tsd_location
-        )
-        page.locator('input[name="wstd_storage_name[]"]').nth(row_index).fill(
-            variables.wstd_storage_name
-        )
-        page.locator('input[name="wstd_storage_method[]"]').nth(row_index).fill(
-            variables.wstd_storage_method
-        )
-        page.locator('input[name="wstd_transporter_id[]"]').nth(row_index).fill(
-            variables.wstd_transporter_id
-        )
-        page.locator('input[name="wstd_transporter_name[]"]').nth(row_index).fill(
-            variables.wstd_transporter_name
-        )
-        page.locator('input[name="wstd_transporter_date[]"]').nth(row_index).fill(
-            variables.wstd_transporter_date
-        )
-        page.locator('input[name="wstd_treater_id[]"]').nth(row_index).fill(
-            variables.wstd_treater_id
-        )
-        page.locator('input[name="wstd_treater_name[]"]').nth(row_index).fill(
-            variables.wstd_treater_name
-        )
-        page.locator('input[name="wstd_treater_method[]"]').nth(row_index).fill(
-            variables.wstd_treater_method
-        )
-        page.locator('input[name="wstd_treater_date[]"]').nth(row_index).fill(
-            variables.wstd_treater_date
-        )
-        page.locator('input[name="wstd_disposal_id[]"]').nth(row_index).fill(
-            variables.wstd_disposal_id
-        )
-        page.locator('input[name="wstd_disposal_name[]"]').nth(row_index).fill(
-            variables.wstd_disposal_name
-        )
-        page.locator('input[name="wstd_disposal_method[]"]').nth(row_index).fill(
-            variables.wstd_disposal_method
-        )
-        page.locator('input[name="wstd_disposal_date[]"]').nth(row_index).fill(
-            variables.wstd_disposal_date
-        )
+        page.locator('[id="wstd_hw_no[]"]').nth(row_index).select_option(values["hazardous_waste_code"])
+        page.locator('[id="wstd_hw_class[]"]').nth(row_index).fill(values["generation_hw_class"])
+        
+        page.locator('input[name="wstd_hw_treated_qty[]"]').nth(row_index).fill(variables.wstd_hw_treated_qty)
+        page.locator('input[name="wstd_tsd_location[]"]').nth(row_index).fill(variables.wstd_tsd_location)
+        page.locator('input[name="wstd_storage_name[]"]').nth(row_index).fill(variables.wstd_storage_name)
+        page.locator('input[name="wstd_storage_method[]"]').nth(row_index).fill(variables.wstd_storage_method)
+        page.locator('input[name="wstd_transporter_id[]"]').nth(row_index).fill(variables.wstd_transporter_id)
+        page.locator('input[name="wstd_transporter_name[]"]').nth(row_index).fill(variables.wstd_transporter_name)
+        page.locator('input[name="wstd_transporter_date[]"]').nth(row_index).fill(variables.wstd_transporter_date)
+        page.locator('input[name="wstd_treater_id[]"]').nth(row_index).fill(variables.wstd_treater_id)
+        page.locator('input[name="wstd_treater_name[]"]').nth(row_index).fill(variables.wstd_treater_name)
+        page.locator('input[name="wstd_treater_method[]"]').nth(row_index).fill(variables.wstd_treater_method)
+        page.locator('input[name="wstd_treater_date[]"]').nth(row_index).fill(variables.wstd_treater_date)
+        page.locator('input[name="wstd_disposal_id[]"]').nth(row_index).fill(variables.wstd_disposal_id)
+        page.locator('input[name="wstd_disposal_name[]"]').nth(row_index).fill(variables.wstd_disposal_name)
+        page.locator('input[name="wstd_disposal_method[]"]').nth(row_index).fill(variables.wstd_disposal_method)
+        page.locator('input[name="wstd_disposal_date[]"]').nth(row_index).fill(variables.wstd_disposal_date)
 
 
 def main() -> None:

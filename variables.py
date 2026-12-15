@@ -360,6 +360,7 @@ MODULE_2_HAZARDOUS_WASTE_COLUMNS = {
     "Hazardous Waste Generated for the Quarter": "generation_hw_generated_qty",
 }
 MAX_HAZARDOUS_WASTE_INSTANCES = 10
+DEFAULT_SHEET_DATE = "2000-01-01"
 
 
 def load_from_google_sheet() -> dict[str, list[list[str]]]:
@@ -399,9 +400,40 @@ def load_from_google_sheet() -> dict[str, list[list[str]]]:
         )
 
     return {
-        name: worksheets[name].get_all_values()
+        name: _fill_blank_sheet_values(worksheets[name].get_all_values())
         for name in GOOGLE_SHEET_TABS
     }
+
+
+def _fill_blank_sheet_values(rows: list[list[str]]) -> list[list[str]]:
+    """Replace blank data cells with defaults based on their column headers."""
+    header_row_index = next(
+        (
+            index
+            for index, row in enumerate(rows)
+            if any(_normalize_sheet_text(cell) == "company name" for cell in row)
+        ),
+        None,
+    )
+    if header_row_index is None:
+        return rows
+
+    headers = rows[header_row_index]
+    normalized_rows = [row.copy() for row in rows[: header_row_index + 1]]
+    for row in rows[header_row_index + 1 :]:
+        normalized_row = row.copy()
+        for column_index, header in enumerate(headers):
+            if column_index >= len(normalized_row):
+                normalized_row.append("")
+            if not normalized_row[column_index].strip():
+                normalized_row[column_index] = (
+                    DEFAULT_SHEET_DATE
+                    if "date" in _normalize_sheet_text(header)
+                    else "N/A"
+                )
+        normalized_rows.append(normalized_row)
+
+    return normalized_rows
 
 
 def load_module_1_company_values(
@@ -503,7 +535,7 @@ def load_module_2_hazardous_waste_rows(
         raise ValueError("The Module 2 company row has no hazardous-waste count value.")
 
     count_value = company_row[count_column].strip()
-    if count_value:
+    if count_value and count_value.casefold() != "n/a":
         count_match = re.fullmatch(
             r"(\d+)(?:\s+hazardous\s+wastes?)?",
             count_value,

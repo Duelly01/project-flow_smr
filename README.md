@@ -26,8 +26,9 @@ runs. Update the SMR form defaults and reporting period in `variables.py`.
 Set `GOOGLE_SHEETS_ID` to the spreadsheet ID. The script reads the
 `Company Mastersheet` and Modules 1–5 tabs into `google_sheet_data` in `main()`,
 then prints the matching company's fetched row from each tab in readable
-key-value format before starting Playwright. Blank cells are marked, and
-password, secret, token, credential, and API-key columns are redacted.
+key-value format before starting Playwright. Blank data cells are treated as
+`N/A`, except date columns, which use `2000-01-01`. Password, secret, token,
+credential, and API-key columns are redacted.
 Service-account credentials default to `credentials.json`; set
 `GOOGLE_APPLICATION_CREDENTIALS` to use a different file. After matching the
 company, Module 1's mapped columns
