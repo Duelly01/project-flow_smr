@@ -55,6 +55,64 @@ def fill_hazardous_waste_generation(
         ).fill(values["generation_hw_generated_qty"])
 
 
+def fill_hazardous_waste_treatment(
+    page: Page, hazardous_waste_rows: list[dict[str, str]]
+) -> None:
+    for row_index, values in enumerate(hazardous_waste_rows):
+        page.locator("a:has(img#hw-wstd-add)").click()
+        page.locator('[id="wstd_hw_no[]"]').nth(row_index).select_option(
+            values["hazardous_waste_code"]
+        )
+        page.locator('[id="wstd_hw_class[]"]').nth(row_index).fill(
+            values["generation_hw_class"]
+        )
+        page.locator('input[name="wstd_hw_treated_qty[]"]').nth(row_index).fill(
+            variables.wstd_hw_treated_qty
+        )
+        page.locator('input[name="wstd_tsd_location[]"]').nth(row_index).fill(
+            variables.wstd_tsd_location
+        )
+        page.locator('input[name="wstd_storage_name[]"]').nth(row_index).fill(
+            variables.wstd_storage_name
+        )
+        page.locator('input[name="wstd_storage_method[]"]').nth(row_index).fill(
+            variables.wstd_storage_method
+        )
+        page.locator('input[name="wstd_transporter_id[]"]').nth(row_index).fill(
+            variables.wstd_transporter_id
+        )
+        page.locator('input[name="wstd_transporter_name[]"]').nth(row_index).fill(
+            variables.wstd_transporter_name
+        )
+        page.locator('input[name="wstd_transporter_date[]"]').nth(row_index).fill(
+            variables.wstd_transporter_date
+        )
+        page.locator('input[name="wstd_treater_id[]"]').nth(row_index).fill(
+            variables.wstd_treater_id
+        )
+        page.locator('input[name="wstd_treater_name[]"]').nth(row_index).fill(
+            variables.wstd_treater_name
+        )
+        page.locator('input[name="wstd_treater_method[]"]').nth(row_index).fill(
+            variables.wstd_treater_method
+        )
+        page.locator('input[name="wstd_treater_date[]"]').nth(row_index).fill(
+            variables.wstd_treater_date
+        )
+        page.locator('input[name="wstd_disposal_id[]"]').nth(row_index).fill(
+            variables.wstd_disposal_id
+        )
+        page.locator('input[name="wstd_disposal_name[]"]').nth(row_index).fill(
+            variables.wstd_disposal_name
+        )
+        page.locator('input[name="wstd_disposal_method[]"]').nth(row_index).fill(
+            variables.wstd_disposal_method
+        )
+        page.locator('input[name="wstd_disposal_date[]"]').nth(row_index).fill(
+            variables.wstd_disposal_date
+        )
+
+
 def main() -> None:
     email, password, company = load_credentials()
     google_sheet_data = variables.load_from_google_sheet()
@@ -166,49 +224,32 @@ def main() -> None:
         # Module 2: RA 6969
 
         # A. CCO Report - Dependent if they are an importer or not
-        page.locator("a:has(img#cco-report-add)").click()
-        page.locator("#cco_report_row_1 [id=\"cco_substance[]\"]").select_option(variables.cco_report_row_1)
-        page.locator("#cco_report_row_1 input[name=\"cas_name[]\"]").fill(variables.cco_cas_name)
-        page.locator("#cco_report_row_1 input[name=\"cas_no[]\"]").fill(variables.cco_cas_no)
-        page.locator("#cco_report_row_1 input[name=\"trade_name[]\"]").fill(variables.cco_trade_name)
-        page.locator("#cco_report_row_1 input[name=\"intended_use[]\"]").fill(variables.cco_intended_use)
-        page.locator("#cco_report_row_1 input[name=\"quantity_issued[]\"]").fill(variables.cco_quantity_issued)
+        if is_importer:
+            page.locator("a:has(img#cco-report-add)").click()
+            page.locator("#cco_report_row_1 [id=\"cco_substance[]\"]").select_option(variables.cco_report_row_1)
+            page.locator("#cco_report_row_1 input[name=\"cas_name[]\"]").fill(variables.cco_cas_name)
+            page.locator("#cco_report_row_1 input[name=\"cas_no[]\"]").fill(variables.cco_cas_no)
+            page.locator("#cco_report_row_1 input[name=\"trade_name[]\"]").fill(variables.cco_trade_name)
+            page.locator("#cco_report_row_1 input[name=\"intended_use[]\"]").fill(variables.cco_intended_use)
+            page.locator("#cco_report_row_1 input[name=\"quantity_issued[]\"]").fill(variables.cco_quantity_issued)
 
-        page.locator("a:has(img#cco-importers-add)").click()
-        page.locator("input[name=\"cco_no_importers[]\"]").first.fill(variables.cco_no_importers)
-        page.locator("input[name=\"import_clearance_no[]\"]").first.fill(variables.import_clearance_no)
-        page.locator("input[name=\"qty_requested[]\"]").first.fill(variables.qty_requested)
-        page.locator("input[name=\"qty_received[]\"]").first.fill(variables.qty_received)
-        page.locator("input[name=\"arrival_date[]\"]").first.fill(variables.arrival_date)
-        page.locator("input[name=\"entry_port[]\"]").first.fill(variables.entry_port)
-        page.locator("input[name=\"origin_country[]\"]").first.fill(variables.origin_country)
-        page.locator("input[name=\"manufacture_country[]\"]").first.fill(variables.manufacture_country)
+            page.locator("a:has(img#cco-importers-add)").click()
+            page.locator("input[name=\"cco_no_importers[]\"]").first.fill(variables.cco_no_importers)
+            page.locator("input[name=\"import_clearance_no[]\"]").first.fill(variables.import_clearance_no)
+            page.locator("input[name=\"qty_requested[]\"]").first.fill(variables.qty_requested)
+            page.locator("input[name=\"qty_received[]\"]").first.fill(variables.qty_received)
+            page.locator("input[name=\"arrival_date[]\"]").first.fill(variables.arrival_date)
+            page.locator("input[name=\"entry_port[]\"]").first.fill(variables.entry_port)
+            page.locator("input[name=\"origin_country[]\"]").first.fill(variables.origin_country)
+            page.locator("input[name=\"manufacture_country[]\"]").first.fill(variables.manufacture_country)
 
-        page.locator("#total_qty_requested").fill(variables.total_qty_requested)
-        page.locator("#total_qty_received").fill(variables.total_qty_received)
+            page.locator("#total_qty_requested").fill(variables.total_qty_requested)
+            page.locator("#total_qty_received").fill(variables.total_qty_received)
 
 
         # B. Hazardous Waste Generator - Constantly present
         fill_hazardous_waste_generation(page, hazardous_waste_rows)
-
-        # C. Hazardous Wastes Treater/Recycler - Dependent if they are a hazardous waste treater or recycler
-        page.locator("a:has(img#hw-wstd-add)").click()
-        page.locator('[id="wstd_hw_no[]"]').first.select_option(variables.hazardous_waste_code)
-        page.locator('input[name="wstd_hw_treated_qty[]"]').first.fill(variables.wstd_hw_treated_qty)
-        page.locator('input[name="wstd_tsd_location[]"]').first.fill(variables.wstd_tsd_location)
-        page.locator('input[name="wstd_storage_name[]"]').first.fill(variables.wstd_storage_name)
-        page.locator('input[name="wstd_storage_method[]"]').first.fill(variables.wstd_storage_method)
-        page.locator('input[name="wstd_transporter_id[]"]').first.fill(variables.wstd_transporter_id)
-        page.locator('input[name="wstd_transporter_name[]"]').first.fill(variables.wstd_transporter_name)
-        page.locator('input[name="wstd_transporter_date[]"]').first.fill(variables.wstd_transporter_date)
-        page.locator('input[name="wstd_treater_id[]"]').first.fill(variables.wstd_treater_id)
-        page.locator('input[name="wstd_treater_name[]"]').first.fill(variables.wstd_treater_name)
-        page.locator('input[name="wstd_treater_method[]"]').first.fill(variables.wstd_treater_method)
-        page.locator('input[name="wstd_treater_date[]"]').first.fill(variables.wstd_treater_date)
-        page.locator('input[name="wstd_disposal_id[]"]').first.fill(variables.wstd_disposal_id)
-        page.locator('input[name="wstd_disposal_name[]"]').first.fill(variables.wstd_disposal_name)
-        page.locator('input[name="wstd_disposal_method[]"]').first.fill(variables.wstd_disposal_method)
-        page.locator('input[name="wstd_disposal_date[]"]').first.fill(variables.wstd_disposal_date)
+        fill_hazardous_waste_treatment(page, hazardous_waste_rows)
 
         page.locator("a:has(img#hw-storage-add)").click()
         page.locator("input[name=\"sai_date_conducted[]\"]").first.fill(variables.sai_date_conducted)
