@@ -107,9 +107,7 @@ def main() -> None:
     ecc_condition_rows = variables.load_module_5_ecc_condition_rows(
         company, google_sheet_data
     )
-    solid_waste_values = variables.load_module_5_solid_waste_values(
-        company, google_sheet_data
-    )
+    variables.load_module_5_solid_waste_values(company, google_sheet_data)
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
@@ -508,28 +506,38 @@ def main() -> None:
             page.locator('input[name="eep_enhancement_measures[]"]').nth(row_index).fill(values["enhancement_measure"])
             page.locator('textarea[name="eep_actions_taken[]"]').nth(row_index).fill(values["actions_taken"])
 
-        page.pause()
-        for field_id in (
-            "sw_avg_quantity_generated_recyclable",
-            "sw_avg_quantity_generated_biodegradable",
-            "sw_avg_quantity_generated_residual",
-            "sw_total_quantity_generated_recyclable",
-            "sw_total_quantity_generated_biodegradable",
-            "sw_total_quantity_generated_residual",
-            "sw_avg_quantity_collected_recyclable",
-            "sw_avg_quantity_collected_biodegradable",
-            "sw_avg_quantity_collected_residual",
-            "sw_total_quantity_collected_recyclable",
-            "sw_total_quantity_collected_biodegradable",
-            "sw_total_quantity_collected_residual",
-            "sw_collecting_entity_recyclable",
-            "sw_collecting_entity_biodegradable",
-            "sw_collecting_entity_residual",
-            "sw_mgmt_plan_desc",
-        ):
-            page.locator(f"#{field_id}").fill(solid_waste_values[field_id])
+
+        # Solid Waste Characterization/Information
+        page.locator("#sw_avg_quantity_generated_recyclable").fill(variables.sw_avg_quantity_generated_recyclable)
+        page.locator("#sw_avg_quantity_generated_biodegradable").fill(variables.sw_avg_quantity_generated_biodegradable)
+        page.locator("#sw_avg_quantity_generated_residual").fill(variables.sw_avg_quantity_generated_residual)
+        page.locator("#sw_total_quantity_generated_recyclable").fill(variables.sw_total_quantity_generated_recyclable)
+        page.locator("#sw_total_quantity_generated_biodegradable").fill(variables.sw_total_quantity_generated_biodegradable)
+        page.locator("#sw_total_quantity_generated_residual").fill(variables.sw_total_quantity_generated_residual)
+        page.locator("#sw_avg_quantity_collected_recyclable").fill(variables.sw_avg_quantity_collected_recyclable)
+        page.locator("#sw_avg_quantity_collected_biodegradable").fill(variables.sw_avg_quantity_collected_biodegradable)
+        page.locator("#sw_avg_quantity_collected_residual").fill(variables.sw_avg_quantity_collected_residual)
+        page.locator("#sw_total_quantity_collected_recyclable").fill(variables.sw_total_quantity_collected_recyclable)
+        page.locator("#sw_total_quantity_collected_biodegradable").fill(variables.sw_total_quantity_collected_biodegradable)
+        page.locator("#sw_total_quantity_collected_residual").fill(variables.sw_total_quantity_collected_residual)
+        page.locator("#sw_collecting_entity_recyclable").fill(variables.sw_collecting_entity_recyclable)
+        page.locator("#sw_collecting_entity_biodegradable").fill(variables.sw_collecting_entity_biodegradable)
+        page.locator("#sw_collecting_entity_residual").fill(variables.sw_collecting_entity_residual)
+        
+        # Solid Waste Management Plan
+        page.locator("#sw_mgmt_plan_desc").fill(variables.sw_mgmt_plan_desc)
+
+        # Save Button
+        page.get_by_role("button", name="SAVE PAGE").click()
 
         page.pause()
+
+        # Exporting of complete PDF Files
+        # Go back to Module 1
+        page.get_by_role("link", name="Module 1: General Info").click()
+
+        # Click Export to download the PDF for Module 1
+        page.get_by_role("link", name="Export").click()
         browser.close()
 
 
