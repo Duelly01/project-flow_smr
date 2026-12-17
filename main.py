@@ -533,11 +533,18 @@ def main() -> None:
         page.pause()
 
         # Exporting of complete PDF Files
+
+        # Go back to SMR Dashboard
+        page.get_by_role("link", name="Dashboard").click()
+        page.get_by_role("row", name="942510 INTERWORLD PLASIC").locator("#edit_btn").click()
+
         # Go back to Module 1
         page.get_by_role("link", name="Module 1: General Info").click()
 
         # Click Export to download the PDF for Module 1
         page.get_by_role("link", name="Export").click()
+
+        page.pause()
         browser.close()
 
 
