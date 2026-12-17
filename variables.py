@@ -173,13 +173,13 @@ wtp_investments_m3 = "N/A"
 wtp_investment_cost_m1 = "N/A"
 wtp_investment_cost_m2 = "N/A"
 wtp_investment_cost_m3 = "N/A"
-domestic_wastewater = "N/A"
-cooling_water = "N/A"
-wash_water_equipment = "N/A"
-process_wastewater = "N/A"
-water_pollution_others_label = "N/A"
-water_pollution_others = "N/A"
-wash_water_floor = "N/A"
+domestic_wastewater = ""
+cooling_water = ""
+wash_water_equipment = ""
+process_wastewater = ""
+water_pollution_others_label = ""
+water_pollution_others = ""
+wash_water_floor = ""
 wpwd_outlet_location = "N/A"
 wpwd_water_body_name = "N/A"
 wcp_name = "N/A"
@@ -375,6 +375,18 @@ MODULE_3_OTHER_POLLUTANT_COLUMNS = {
     "Date - Other Pollutants": "wop_date",
     "COD": "wop_name_unit1",
     "Total Coliform": "wop_name_unit2",
+}
+MODULE_4_PROCESS_EQUIPMENT_COLUMNS = {
+    "Process Equipment": "rpe_process_equipment",
+    "Location - Process Equipment": "rpe_location",
+    "Number of Hours of Operation - Process Equipment": "rpe_operation_hours",
+}
+MODULE_4_FUEL_BURNING_EQUIPMENT_COLUMNS = {
+    "Fuel Burning Equipment": "rfe_fuel_equipment",
+    "Location - Fuel Burning Equipment": "rfe_location",
+    "Fuel Used": "rfe_fuel_used",
+    "Quantity Consumed": "rfe_consumend_qty",
+    "Number of Hours of Operation - Fuel Burning Equipment": "rfe_operation_hours",
 }
 MAX_HAZARDOUS_WASTE_INSTANCES = 10
 SITE_INSPECTION_INSTANCE_COUNT = 3
@@ -704,7 +716,9 @@ def load_module_3_values(
             if column_index < len(company_row)
             else ""
         )
-        scalar_values[variable_name] = value or globals()[variable_name]
+        if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+            value = globals()[variable_name]
+        scalar_values[variable_name] = value
 
     outlet_column = normalized_headers.get(_normalize_sheet_text("Outlet Number"))
     if outlet_column is None:
@@ -821,6 +835,142 @@ def _load_module_3_pollutant_rows(
             instance_values[variable_name] = value
         pollutant_rows.append(instance_values)
     return pollutant_rows
+
+
+def load_module_4_equipment_rows(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Load counted process-equipment and fuel-burning-equipment rows."""
+    tab_name = "Module 4: RA 8749 (Air Pollution)"
+    normalized_headers, company_row = _find_company_row(
+        tab_name, company_name, worksheet_data
+    )
+    process_count = _module_4_equipment_count(
+        "Count of Process Equipment", normalized_headers, company_row
+    )
+    fuel_count = _module_4_equipment_count(
+        "Count of Fuel Burning Equipment", normalized_headers, company_row
+    )
+    process_defaults = {
+        variable_name: globals()[variable_name]
+        for variable_name in MODULE_4_PROCESS_EQUIPMENT_COLUMNS.values()
+    }
+    fuel_defaults = {
+        variable_name: globals()[variable_name]
+        for variable_name in MODULE_4_FUEL_BURNING_EQUIPMENT_COLUMNS.values()
+    }
+    fuel_defaults["rfe_rated_capacity"] = rfe_rated_capacity
+
+    process_rows = _load_module_4_equipment_rows(
+        tab_name,
+        "Process Equipment",
+        MODULE_4_PROCESS_EQUIPMENT_COLUMNS,
+        process_count,
+        normalized_headers,
+        company_row,
+        process_defaults,
+    )
+    fuel_rows = _load_module_4_equipment_rows(
+        tab_name,
+        "Fuel Burning Equipment",
+        MODULE_4_FUEL_BURNING_EQUIPMENT_COLUMNS,
+        fuel_count,
+        normalized_headers,
+        company_row,
+        fuel_defaults,
+        allow_unspaced_location=True,
+    )
+    return process_rows, fuel_rows
+
+
+def _module_4_equipment_count(
+    column_name: str,
+    normalized_headers: dict[str, int],
+    company_row: list[str],
+) -> int:
+    column_index = normalized_headers.get(_normalize_sheet_text(column_name))
+    if column_index is None:
+        raise ValueError(
+            "Google Sheet's Module 4 tab is missing the "
+            f"{column_name!r} column."
+        )
+    value = company_row[column_index].strip() if column_index < len(company_row) else ""
+    if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+        return 1
+    if not re.fullmatch(r"\d+", value):
+        raise ValueError(
+            f"The Module 4 {column_name!r} value must be a non-negative integer."
+        )
+    return int(value)
+
+
+def load_module_5_ambient_air_station_count(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> int:
+    """Load the configured ambient-air monitoring station count."""
+    tab_name = "Module 5: PD 1586"
+    normalized_headers, company_row = _find_company_row(
+        tab_name, company_name, worksheet_data
+    )
+    column_name = "Count of Ambient Air Quality Monitoring Stations"
+    column_index = normalized_headers.get(_normalize_sheet_text(column_name))
+    if column_index is None:
+        raise ValueError(
+            f"Google Sheet's {tab_name!r} tab is missing the {column_name!r} column."
+        )
+
+    value = company_row[column_index].strip() if column_index < len(company_row) else ""
+    if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+        return 1
+
+    count_match = re.fullmatch(r"(\d+)(?:\s+stations?)?", value, re.IGNORECASE)
+    if count_match is None:
+        raise ValueError(
+            f"The Module 5 {column_name!r} value must be a non-negative integer."
+        )
+    return int(count_match.group(1))
+
+
+def _load_module_4_equipment_rows(
+    tab_name: str,
+    equipment_name: str,
+    column_mapping: dict[str, str],
+    instance_count: int,
+    normalized_headers: dict[str, int],
+    company_row: list[str],
+    default_values: dict[str, str],
+    allow_unspaced_location: bool = False,
+) -> list[dict[str, str]]:
+    equipment_rows = []
+    for instance_number in range(1, instance_count + 1):
+        instance_values = default_values.copy()
+        for column_name, variable_name in column_mapping.items():
+            header = f"{column_name} ({instance_number})"
+            candidates = [header]
+            if allow_unspaced_location and column_name.startswith("Location -"):
+                candidates.append(f"{column_name}({instance_number})")
+            column_index = next(
+                (
+                    normalized_headers[_normalize_sheet_text(candidate)]
+                    for candidate in candidates
+                    if _normalize_sheet_text(candidate) in normalized_headers
+                ),
+                None,
+            )
+            if column_index is None:
+                raise ValueError(
+                    f"Google Sheet's {tab_name!r} tab is missing the "
+                    f"{header!r} column required by the {equipment_name} count "
+                    f"({instance_count})."
+                )
+            value = (
+                company_row[column_index].strip()
+                if column_index < len(company_row)
+                else ""
+            )
+            instance_values[variable_name] = value or default_values[variable_name]
+        equipment_rows.append(instance_values)
+    return equipment_rows
 
 
 def _find_company_row(

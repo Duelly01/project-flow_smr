@@ -98,6 +98,12 @@ def main() -> None:
     conventional_pollutant_rows, other_pollutant_rows = (
         variables.load_module_3_values(company, google_sheet_data)
     )
+    process_equipment_rows, fuel_burning_equipment_rows = (
+        variables.load_module_4_equipment_rows(company, google_sheet_data)
+    )
+    ambient_air_station_count = variables.load_module_5_ambient_air_station_count(
+        company, google_sheet_data
+    )
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
@@ -352,30 +358,35 @@ def main() -> None:
         # Summary of APSE/APCF
 
         # Process Equipment
-        page.locator("input[name=\"rpe_process_equipment[]\"]").first.fill(variables.rpe_process_equipment)
-        page.locator("input[name=\"rpe_location[]\"]").first.fill(variables.rpe_location)
-        page.locator("input[name=\"rpe_operation_hours[]\"]").first.fill(variables.rpe_operation_hours)
-
-        page.locator("a:has(img#ap-pe-add)").click()
-        page.locator("input[name=\"rpe_process_equipment[]\"]").nth(1).fill(variables.rpe_process_equipment)
-        page.locator("input[name=\"rpe_location[]\"]").nth(1).fill(variables.rpe_location)
-        page.locator("input[name=\"rpe_operation_hours[]\"]").nth(1).fill(variables.rpe_operation_hours)
+        process_equipment_fields = (
+            ("rpe_process_equipment", "rpe_process_equipment"),
+            ("rpe_location", "rpe_location"),
+            ("rpe_operation_hours", "rpe_operation_hours"),
+        )
+        for row_index, values in enumerate(process_equipment_rows):
+            if row_index:
+                page.locator("a:has(img#ap-pe-add)").click()
+            for field_name, value_name in process_equipment_fields:
+                page.locator(f'input[name="{field_name}[]"]').nth(row_index).fill(
+                    values[value_name]
+                )
 
         # Fuel Burning Equipment
-        page.locator("input[name=\"rfe_fuel_equipment[]\"]").first.fill(variables.rfe_fuel_equipment)
-        page.locator("input[name=\"rfe_rated_capacity[]\"]").first.fill(variables.rfe_rated_capacity)
-        page.locator("input[name=\"rfe_location[]\"]").first.fill(variables.rfe_location)
-        page.locator("input[name=\"rfe_fuel_used[]\"]").first.fill(variables.rfe_fuel_used)
-        page.locator("input[name=\"rfe_consumend_qty[]\"]").first.fill(variables.rfe_consumend_qty)
-        page.locator("input[name=\"rfe_operation_hours[]\"]").first.fill(variables.rfe_operation_hours)
-
-        page.locator("a:has(img#ap-fe-add)").click()
-        page.locator("input[name=\"rfe_fuel_equipment[]\"]").nth(1).fill(variables.rfe_fuel_equipment)
-        page.locator("input[name=\"rfe_rated_capacity[]\"]").nth(1).fill(variables.rfe_rated_capacity)
-        page.locator("input[name=\"rfe_location[]\"]").nth(1).fill(variables.rfe_location)
-        page.locator("input[name=\"rfe_fuel_used[]\"]").nth(1).fill(variables.rfe_fuel_used)
-        page.locator("input[name=\"rfe_consumend_qty[]\"]").nth(1).fill(variables.rfe_consumend_qty)
-        page.locator("input[name=\"rfe_operation_hours[]\"]").nth(1).fill(variables.rfe_operation_hours)
+        fuel_burning_equipment_fields = (
+            ("rfe_fuel_equipment", "rfe_fuel_equipment"),
+            ("rfe_rated_capacity", "rfe_rated_capacity"),
+            ("rfe_location", "rfe_location"),
+            ("rfe_fuel_used", "rfe_fuel_used"),
+            ("rfe_consumend_qty", "rfe_consumend_qty"),
+            ("rfe_operation_hours", "rfe_operation_hours"),
+        )
+        for row_index, values in enumerate(fuel_burning_equipment_rows):
+            if row_index:
+                page.locator("a:has(img#ap-fe-add)").click()
+            for field_name, value_name in fuel_burning_equipment_fields:
+                page.locator(f'input[name="{field_name}[]"]').nth(row_index).fill(
+                    values[value_name]
+                )
 
         page.pause() #temporary only
         
@@ -388,17 +399,10 @@ def main() -> None:
             variables.rcf_operation_hours
         )
 
-        page.locator("a:has(img#ap-pc-add)").click()
-        page.locator("input[name=\"rcf_control_facility[]\"]").nth(1).fill(
-            variables.rcf_control_facility
-        )
-        page.locator("input[name=\"rcf_location[]\"]").nth(1).fill(variables.rcf_location)
-        page.locator("input[name=\"rcf_operation_hours[]\"]").nth(1).fill(
-            variables.rcf_operation_hours
-        )
+        # Add another Pollution Control Facility (temporarily disabled)
+        # page.locator("a:has(img#ap-pc-add)").click()
 
         # Record Cost of Treatment
-
         page.locator("input[name=\"salary_cost_m1[]\"]").fill(variables.salary_cost_m1)
         page.locator("input[name=\"salary_cost_m2[]\"]").fill(variables.salary_cost_m2)
         page.locator("input[name=\"salary_cost_m3[]\"]").fill(variables.salary_cost_m3)
@@ -448,33 +452,24 @@ def main() -> None:
 
         page.get_by_role("button", name="SAVE PAGE").click()
 
-        # Module 5: PD 1586
+        # Module 5: PD 
+        
+        # Priming the Table Header for the Air Ambient Report Stuff
+        page.locator("#eaq_name1").fill(variables.eaq_name1) # The only value that this will be filled with is TSP
 
-        page.locator("#eaq_name1").fill(variables.eaq_name1)
-        page.locator("#eaq_name2").fill(variables.eaq_name2)
-        page.locator("#eaq_name3").fill(variables.eaq_name3)
-        page.locator("#eaq_name4").fill(variables.eaq_name4)
-        page.locator("input[name=\"eaq_station_no[]\"]").first.fill(variables.eaq_station_no)
-        page.locator("input[name=\"eaq_air_date[]\"]").first.fill(variables.eaq_air_date)
-        page.locator("input[name=\"eaq_noise_level[]\"]").first.fill(variables.eaq_noise_level)
-        page.locator("input[name=\"eaq_co_mg_ncm[]\"]").first.fill(variables.eaq_co_mg_ncm)
-        page.locator("input[name=\"eaq_particulates_mg_ncm[]\"]").first.fill(variables.eaq_particulates_mg_ncm)
-        page.locator("input[name=\"eaq_mg_ncm1[]\"]").first.fill(variables.eaq_mg_ncm1)
-        page.locator("input[name=\"eaq_mg_ncm2[]\"]").first.fill(variables.eaq_mg_ncm2)
-        page.locator("input[name=\"eaq_mg_ncm3[]\"]").first.fill(variables.eaq_mg_ncm3)
-        page.locator("input[name=\"eaq_mg_ncm4[]\"]").first.fill(variables.eaq_mg_ncm4)
-
-        page.locator("a:has(img#ecc-aq-add)").click()
-        page.locator("input[name=\"eaq_station_no[]\"]").nth(1).fill(variables.eaq_station_no)
-        page.locator("input[name=\"eaq_air_date[]\"]").nth(1).fill(variables.eaq_air_date)
-        page.locator("input[name=\"eaq_noise_level[]\"]").nth(1).fill(variables.eaq_noise_level)
-        page.locator("input[name=\"eaq_co_mg_ncm[]\"]").nth(1).fill(variables.eaq_co_mg_ncm)
-        page.locator("input[name=\"eaq_no_mg_ncm[]\"]").nth(1).fill(variables.eaq_no_mg_ncm)
-        page.locator("input[name=\"eaq_particulates_mg_ncm[]\"]").nth(1).fill(variables.eaq_particulates_mg_ncm)
-        page.locator("input[name=\"eaq_mg_ncm1[]\"]").nth(1).fill(variables.eaq_mg_ncm1)
-        page.locator("input[name=\"eaq_mg_ncm2[]\"]").nth(1).fill(variables.eaq_mg_ncm2)
-        page.locator("input[name=\"eaq_mg_ncm3[]\"]").nth(1).fill(variables.eaq_mg_ncm3)
-        page.locator("input[name=\"eaq_mg_ncm4[]\"]").nth(1).fill(variables.eaq_mg_ncm4)
+        ambient_air_station_fields = (
+            ("eaq_station_no", variables.eaq_station_no),
+            ("eaq_air_date", variables.eaq_air_date),
+            ("eaq_noise_level", variables.eaq_noise_level),
+            ("eaq_mg_ncm1", variables.eaq_mg_ncm1),
+        )
+        for station_index in range(ambient_air_station_count):
+            if station_index:
+                page.locator("a:has(img#ecc-aq-add)").click()
+            for field_name, value in ambient_air_station_fields:
+                page.locator(f'input[name="{field_name}[]"]').nth(
+                    station_index
+                ).fill(value)
 
         page.pause()
 
