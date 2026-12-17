@@ -303,19 +303,13 @@ MODULE_1_COLUMN_TO_VARIABLE = {
     "Discharge Permit Expiry Date": "pd984_po_no_expiry_date",
     "ECC/CNC Number": "pd1586_ecc_permits",
     "ECC/CNC Date Issued": "pd1586_ecc_issue_date",
-    "ECC/CNC Expiry Date": "pd1586_ecc_expiry_date",
     "DENR Registry ID Number": "ra6969_denr_reg_id_permits",
     "DENR Registry ID Date Issued": "ra6969_denr_reg_id_issue_date",
-    "DENR Registry ID Expiry Date": "ra6969_denr_reg_id_expiry_date",
     "Transporter Registration Number": "ra6969_trans_reg_permits",
     "Transporter Registration Date Issued": "ra6969_trans_reg_issue_date",
     "Transporter Registration Expiry Date": "ra6969_trans_reg_expiry_date",
-    "TSD Registration Number": "ra6969_tsd_reg_permits",
-    "TSD Registration Date Issued": "ra6969_tsd_reg_issue_date",
-    "TSD Registration Expiry Date": "ra6969_tsd_reg_expiry_date",
     "CCO Registry Number": "ra6969_cco_permits",
     "CCO Registry Date Issued": "ra6969_cco_issue_date",
-    "CCO Registry Expiry Date": "ra6969_cco_expiry_date",
     "Importance Clearance Number": "ra6969_icn_permits",
     "Importance Clearance Date Issued": "ra6969_icn_issue_date",
     "Importance Clearance Expiry Date": "ra6969_icn_expiry_date",
@@ -328,12 +322,6 @@ MODULE_1_COLUMN_TO_VARIABLE = {
     "Priority Chemical List Number": "ra6969_pcl_permits",
     "Priority Chemical List Date Issued": "ra6969_pcl_issue_date",
     "Priority Chemical List Expiry Date": "ra6969_pcl_expiry_date",
-    "PMPIN Number": "ra6969_pmpin_permits",
-    "PMPIN Date Issued": "ra6969_pmpin_issue_date",
-    "PMPIN Expiry Date": "ra6969_pmpin_expiry_date",
-    "PO Permit Number": "ra8749_pnp_permits",
-    "PO Permit Date Issued": "ra8749_pnp_issue_date",
-    "PO Permit Expiry Date": "ra8749_pnp_expiry_date",
     "Average Operating Hours/Day": "avg_operating_hours_day",
     "Average Operating Days/Week": "avg_operating_days_week",
     "Average Number of Shift/Day": "avg_operating_shift_day",
@@ -359,7 +347,37 @@ MODULE_2_HAZARDOUS_WASTE_COLUMNS = {
     "Remaining Hazardous Waste from Previous Reports": "generation_hw_prev_report_qty",
     "Hazardous Waste Generated for the Quarter": "generation_hw_generated_qty",
 }
+MODULE_2_SITE_INSPECTION_COLUMNS = {
+    "Date Conducted": "sai_date_conducted",
+    "Premises/Area Inspected": "sai_area_inspected",
+    "Findings and Observations": "sai_findings",
+    "Corrective Action Taken": "sai_corrective_action",
+}
+MODULE_3_WATER_POLLUTION_COLUMNS = {
+    "Domestic Wastewater (cubic meters/day)": "domestic_wastewater",
+    "Process wastewater (cubic meters/day)": "process_wastewater",
+    "Cooling water (cubic meters/day)": "cooling_water",
+    "Others:": "water_pollution_others",
+    "Wash water, equipment (cubic meters/day)": "wash_water_equipment",
+    "Wash water, floor (cubic meters/day)": "wash_water_floor",
+    "Location of the Outlet": "wpwd_outlet_location",
+    "Name of Receiving Water Body": "wpwd_water_body_name",
+}
+MODULE_3_CONVENTIONAL_POLLUTANT_COLUMNS = {
+    "Date - Conventional Pollutants": "wcp_pollution_date",
+    "BOD (mg/L)": "wcp_bod",
+    "TSS (mg/L)": "wcp_tss",
+    "Color": "wcp_color",
+    "Ph": "wcp_ph",
+    "Oil & Grease (mg/L)": "wcp_oil_grease",
+}
+MODULE_3_OTHER_POLLUTANT_COLUMNS = {
+    "Date - Other Pollutants": "wop_date",
+    "COD": "wop_name_unit1",
+    "Total Coliform": "wop_name_unit2",
+}
 MAX_HAZARDOUS_WASTE_INSTANCES = 10
+SITE_INSPECTION_INSTANCE_COUNT = 3
 DEFAULT_SHEET_DATE = "2000-01-01"
 
 
@@ -486,6 +504,23 @@ def load_module_1_company_values(
     return values
 
 
+def load_company_notes(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> str:
+    """Load optional notes for the company from the Company Mastersheet tab."""
+    normalized_headers, row = _find_company_row(
+        "Company Mastersheet", company_name, worksheet_data
+    )
+    column_index = normalized_headers.get("notes")
+    if column_index is None:
+        raise ValueError(
+            "Google Sheet's Company Mastersheet tab is missing the 'Notes' column."
+        )
+
+    notes = row[column_index].strip() if column_index < len(row) else ""
+    return "" if notes.casefold() == "n/a" else notes
+
+
 def load_module_2_flags(
     company_name: str, worksheet_data: dict[str, list[list[str]]]
 ) -> tuple[bool, bool]:
@@ -596,6 +631,196 @@ def load_module_2_hazardous_waste_rows(
 
     globals().update(hazardous_waste_rows[0])
     return hazardous_waste_rows
+
+
+def load_module_2_site_inspection_rows(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> list[dict[str, str]]:
+    """Load three site-inspection entries from the Module 2 company row."""
+    normalized_headers, company_row = _find_company_row(
+        "Module 2: RA 6969", company_name, worksheet_data
+    )
+    default_values = {
+        variable_name: globals()[variable_name]
+        for variable_name in MODULE_2_SITE_INSPECTION_COLUMNS.values()
+    }
+
+    site_inspection_rows = []
+    for instance_number in range(1, SITE_INSPECTION_INSTANCE_COUNT + 1):
+        columns: dict[str, int] = {}
+        for column_name in MODULE_2_SITE_INSPECTION_COLUMNS:
+            header = f"{column_name} ({instance_number})"
+            candidates = [header]
+            if column_name == "Premises/Area Inspected":
+                candidates.append(f"{column_name}({instance_number})")
+            column_index = next(
+                (
+                    normalized_headers[_normalize_sheet_text(candidate)]
+                    for candidate in candidates
+                    if _normalize_sheet_text(candidate) in normalized_headers
+                ),
+                None,
+            )
+            if column_index is None:
+                raise ValueError(
+                    f"Google Sheet's Module 2 tab is missing the {header!r} column."
+                )
+            columns[column_name] = column_index
+
+        instance_values = {}
+        for column_name, variable_name in MODULE_2_SITE_INSPECTION_COLUMNS.items():
+            column_index = columns[column_name]
+            value = (
+                company_row[column_index].strip()
+                if column_index < len(company_row)
+                else ""
+            )
+            if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+                value = default_values[variable_name]
+            elif variable_name == "sai_date_conducted":
+                value = _normalize_sheet_date(value, column_name)
+            instance_values[variable_name] = value
+        site_inspection_rows.append(instance_values)
+
+    return site_inspection_rows
+
+
+def load_module_3_values(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Load Module 3 water-pollution values and numbered pollutant reports."""
+    normalized_headers, company_row = _find_company_row(
+        "Module 3: RA 9275", company_name, worksheet_data
+    )
+    scalar_values = {}
+    for column_name, variable_name in MODULE_3_WATER_POLLUTION_COLUMNS.items():
+        column_index = normalized_headers.get(_normalize_sheet_text(column_name))
+        if column_index is None:
+            raise ValueError(
+                f"Google Sheet's Module 3 tab is missing the {column_name!r} column."
+            )
+        value = (
+            company_row[column_index].strip()
+            if column_index < len(company_row)
+            else ""
+        )
+        scalar_values[variable_name] = value or globals()[variable_name]
+
+    outlet_column = normalized_headers.get(_normalize_sheet_text("Outlet Number"))
+    if outlet_column is None:
+        raise ValueError(
+            "Google Sheet's Module 3 tab is missing the 'Outlet Number' column."
+        )
+    outlet_number = (
+        company_row[outlet_column].strip()
+        if outlet_column < len(company_row)
+        else ""
+    ) or "N/A"
+    scalar_values["wcp_outlet_no"] = outlet_number
+    scalar_values["wop_outlet_no"] = outlet_number
+
+    conventional_count = _module_3_report_count(
+        "Count for Reports of Wastewater Characteristics for Conventional Pollutants",
+        normalized_headers,
+        company_row,
+    )
+    other_count = _module_3_report_count(
+        "Count for Reports of Wastewater Characteristics for Other Pollutants",
+        normalized_headers,
+        company_row,
+    )
+    conventional_rows = _load_module_3_pollutant_rows(
+        MODULE_3_CONVENTIONAL_POLLUTANT_COLUMNS,
+        conventional_count,
+        normalized_headers,
+        company_row,
+        {
+            "wcp_outlet_no": outlet_number or "N/A",
+            "wcp_flow_rate": globals()["wcp_flow_rate"],
+            "wcp_temp_rise": globals()["wcp_temp_rise"],
+            "wcp_name_unit": globals()["wcp_name_unit"],
+        },
+    )
+    other_rows = _load_module_3_pollutant_rows(
+        MODULE_3_OTHER_POLLUTANT_COLUMNS,
+        other_count,
+        normalized_headers,
+        company_row,
+        {
+            "wop_outlet_no": outlet_number or "N/A",
+            "wop_flow_rate": globals()["wop_flow_rate"],
+            "wop_name_unit3": globals()["wop_name_unit3"],
+            "wop_name_unit4": globals()["wop_name_unit4"],
+            "wop_name_unit5": globals()["wop_name_unit5"],
+            "wop_name_unit6": globals()["wop_name_unit6"],
+            "wop_name_unit7": globals()["wop_name_unit7"],
+        },
+    )
+
+    scalar_values["wop_name1"] = "COD"
+    scalar_values["wop_name2"] = "Total Coliform"
+    globals().update(scalar_values)
+    return conventional_rows, other_rows
+
+
+def _module_3_report_count(
+    column_name: str,
+    normalized_headers: dict[str, int],
+    company_row: list[str],
+) -> int:
+    column_index = normalized_headers.get(_normalize_sheet_text(column_name))
+    if column_index is None:
+        raise ValueError(
+            f"Google Sheet's Module 3 tab is missing the {column_name!r} column."
+        )
+    value = company_row[column_index].strip() if column_index < len(company_row) else ""
+    if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+        return 1
+
+    count_match = re.fullmatch(
+        r"(\d+)(?:\s+reports?)?", value, flags=re.IGNORECASE
+    )
+    if count_match is None:
+        raise ValueError(
+            f"The Module 3 {column_name!r} value must be a non-negative integer."
+        )
+    return int(count_match.group(1))
+
+
+def _load_module_3_pollutant_rows(
+    column_mapping: dict[str, str],
+    instance_count: int,
+    normalized_headers: dict[str, int],
+    company_row: list[str],
+    default_values: dict[str, str],
+) -> list[dict[str, str]]:
+    pollutant_rows = []
+    for instance_number in range(1, instance_count + 1):
+        instance_values = default_values.copy()
+        for column_name, variable_name in column_mapping.items():
+            header = (
+                f"{column_name} ({instance_number})"
+                if column_name.startswith("Date -")
+                else f"{column_name} - {instance_number}"
+            )
+            column_index = normalized_headers.get(_normalize_sheet_text(header))
+            if column_index is None:
+                raise ValueError(
+                    f"Google Sheet's Module 3 tab is missing the {header!r} column "
+                    f"required by its report count ({instance_count})."
+                )
+            value = (
+                company_row[column_index].strip()
+                if column_index < len(company_row)
+                else ""
+            )
+            if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+                value = globals()[variable_name]
+            elif variable_name in {"wcp_pollution_date", "wop_date"}:
+                value = _normalize_sheet_date(value, header)
+            instance_values[variable_name] = value
+        pollutant_rows.append(instance_values)
+    return pollutant_rows
 
 
 def _find_company_row(

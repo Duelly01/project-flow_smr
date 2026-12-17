@@ -84,12 +84,19 @@ def main() -> None:
     email, password, company = load_credentials()
     google_sheet_data = variables.load_from_google_sheet()
     print_worksheet_data(google_sheet_data, company)
+    company_notes = variables.load_company_notes(company, google_sheet_data)
     variables.load_module_1_company_values(company, google_sheet_data)
     is_importer, is_hazardous_waste_treater = variables.load_module_2_flags(
         company, google_sheet_data
     )
     hazardous_waste_rows = variables.load_module_2_hazardous_waste_rows(
         company, google_sheet_data
+    )
+    site_inspection_rows = variables.load_module_2_site_inspection_rows(
+        company, google_sheet_data
+    )
+    conventional_pollutant_rows, other_pollutant_rows = (
+        variables.load_module_3_values(company, google_sheet_data)
     )
 
     with sync_playwright() as playwright:
@@ -109,6 +116,10 @@ def main() -> None:
         page.locator("#facility_id").select_option(index=1)
         page.locator("#date_year").select_option(variables.report_year)
         page.locator("#date_quarter").select_option(variables.report_quarter)
+        if company_notes:
+            page.get_by_role("textbox", name="Include in this section").fill(
+                company_notes
+            )
 
         # Module 1: General Information
         page.locator("#pd984_ac_no_permits").fill(variables.pd984_ac_no_permits)
@@ -218,11 +229,20 @@ def main() -> None:
         fill_hazardous_waste_generation(page, hazardous_waste_rows)
         fill_hazardous_waste_treatment(page, hazardous_waste_rows)
 
-        page.locator("a:has(img#hw-storage-add)").click()
-        page.locator("input[name=\"sai_date_conducted[]\"]").first.fill(variables.sai_date_conducted)
-        page.locator("input[name=\"sai_area_inspected[]\"]").first.fill(variables.sai_area_inspected)
-        page.locator("input[name=\"sai_findings[]\"]").first.fill(variables.sai_findings)
-        page.locator("input[name=\"sai_corrective_action[]\"]").first.fill(variables.sai_corrective_action)
+        for row_index, values in enumerate(site_inspection_rows):
+            page.locator("a:has(img#hw-storage-add)").click()
+            page.locator('input[name="sai_date_conducted[]"]').nth(row_index).fill(
+                values["sai_date_conducted"]
+            )
+            page.locator('input[name="sai_area_inspected[]"]').nth(row_index).fill(
+                values["sai_area_inspected"]
+            )
+            page.locator('input[name="sai_findings[]"]').nth(row_index).fill(
+                values["sai_findings"]
+            )
+            page.locator('input[name="sai_corrective_action[]"]').nth(row_index).fill(
+                values["sai_corrective_action"]
+            )
 
         page.get_by_role("button", name="SAVE PAGE").click()
 
@@ -270,28 +290,25 @@ def main() -> None:
         # Detailed Report of Wastewater Characteristics for Conventional Pollutants
         page.locator("#wcp_name").fill(variables.wcp_name)
         page.locator("#wcp_unit").fill(variables.wcp_unit)
-        page.locator("input[name=\"wcp_outlet_no[]\"]").first.fill(variables.wcp_outlet_no)
-        page.locator("input[name=\"wcp_pollution_date[]\"]").first.fill(variables.wcp_pollution_date)
-        page.locator("input[name=\"wcp_flow_rate[]\"]").first.fill(variables.wcp_flow_rate)
-        page.locator("input[name=\"wcp_bod[]\"]").first.fill(variables.wcp_bod)
-        page.locator("input[name=\"wcp_tss[]\"]").first.fill(variables.wcp_tss)
-        page.locator("input[name=\"wcp_color[]\"]").first.fill(variables.wcp_color)
-        page.locator("input[name=\"wcp_ph[]\"]").first.fill(variables.wcp_ph)
-        page.locator("input[name=\"wcp_oil_grease[]\"]").first.fill(variables.wcp_oil_grease)
-        page.locator("input[name=\"wcp_temp_rise[]\"]").first.fill(variables.wcp_temp_rise)
-        page.locator("input[name=\"wcp_name_unit[]\"]").first.fill(variables.wcp_name_unit)
-
-        page.locator("a:has(img#wp-cp-add)").click()
-        page.locator("input[name=\"wcp_outlet_no[]\"]").nth(1).fill(variables.wcp_outlet_no)
-        page.locator("input[name=\"wcp_pollution_date[]\"]").nth(1).fill(variables.wcp_pollution_date)
-        page.locator("input[name=\"wcp_flow_rate[]\"]").nth(1).fill(variables.wcp_flow_rate)
-        page.locator("input[name=\"wcp_bod[]\"]").nth(1).fill(variables.wcp_bod)
-        page.locator("input[name=\"wcp_tss[]\"]").nth(1).fill(variables.wcp_tss)
-        page.locator("input[name=\"wcp_color[]\"]").nth(1).fill(variables.wcp_color)
-        page.locator("input[name=\"wcp_ph[]\"]").nth(1).fill(variables.wcp_ph)
-        page.locator("input[name=\"wcp_oil_grease[]\"]").nth(1).fill(variables.wcp_oil_grease)
-        page.locator("input[name=\"wcp_temp_rise[]\"]").nth(1).fill(variables.wcp_temp_rise)
-        page.locator("input[name=\"wcp_name_unit[]\"]").nth(1).fill(variables.wcp_name_unit)
+        conventional_pollutant_fields = (
+            ("wcp_outlet_no", "wcp_outlet_no"),
+            ("wcp_pollution_date", "wcp_pollution_date"),
+            ("wcp_flow_rate", "wcp_flow_rate"),
+            ("wcp_bod", "wcp_bod"),
+            ("wcp_tss", "wcp_tss"),
+            ("wcp_color", "wcp_color"),
+            ("wcp_ph", "wcp_ph"),
+            ("wcp_oil_grease", "wcp_oil_grease"),
+            ("wcp_temp_rise", "wcp_temp_rise"),
+            ("wcp_name_unit", "wcp_name_unit"),
+        )
+        for row_index, values in enumerate(conventional_pollutant_rows):
+            if row_index:
+                page.locator("a:has(img#wp-cp-add)").click()
+            for field_name, value_name in conventional_pollutant_fields:
+                page.locator(f'input[name="{field_name}[]"]').nth(row_index).fill(
+                    values[value_name]
+                )
 
         # Detailed Report of Wastewater Characteristics for Other Pollutants
         page.locator("#wop_name1").fill(variables.wop_name1)
@@ -309,33 +326,31 @@ def main() -> None:
         page.locator("#wop_unit6").fill(variables.wop_unit6)
         page.locator("#wop_unit7").fill(variables.wop_unit7)
 
-        page.locator("input[name=\"wop_outlet_no[]\"]").fill(variables.wop_outlet_no)
-        page.locator("input[name=\"wop_date[]\"]").fill(variables.wop_date)
-        page.locator("input[name=\"wop_flow_rate[]\"]").fill(variables.wop_flow_rate)
-        page.locator("input[name=\"wop_name_unit1[]\"]").fill(variables.wop_name_unit1)
-        page.locator("input[name=\"wop_name_unit2[]\"]").fill(variables.wop_name_unit2)
-        page.locator("input[name=\"wop_name_unit3[]\"]").fill(variables.wop_name_unit3)
-        page.locator("input[name=\"wop_name_unit4[]\"]").fill(variables.wop_name_unit4)
-        page.locator("input[name=\"wop_name_unit5[]\"]").fill(variables.wop_name_unit5)
-        page.locator("input[name=\"wop_name_unit6[]\"]").fill(variables.wop_name_unit6)
-        page.locator("input[name=\"wop_name_unit7[]\"]").fill(variables.wop_name_unit7)
-
-        page.locator("a:has(img#wp-op-add)").click()
-        page.locator("input[name=\"wop_outlet_no[]\"]").nth(1).fill(variables.wop_outlet_no)
-        page.locator("input[name=\"wop_date[]\"]").nth(1).fill(variables.wop_date)
-        page.locator("input[name=\"wop_flow_rate[]\"]").nth(1).fill(variables.wop_flow_rate)
-        page.locator("input[name=\"wop_name_unit1[]\"]").nth(1).fill(variables.wop_name_unit1)
-        page.locator("input[name=\"wop_name_unit2[]\"]").nth(1).fill(variables.wop_name_unit2)
-        page.locator("input[name=\"wop_name_unit3[]\"]").nth(1).fill(variables.wop_name_unit3)
-        page.locator("input[name=\"wop_name_unit4[]\"]").nth(1).fill(variables.wop_name_unit4)
-        page.locator("input[name=\"wop_name_unit5[]\"]").nth(1).fill(variables.wop_name_unit5)
-        page.locator("input[name=\"wop_name_unit6[]\"]").nth(1).fill(variables.wop_name_unit6)
-        page.locator("input[name=\"wop_name_unit7[]\"]").nth(1).fill(variables.wop_name_unit7)
+        other_pollutant_fields = (
+            ("wop_outlet_no", "wop_outlet_no"),
+            ("wop_date", "wop_date"),
+            ("wop_flow_rate", "wop_flow_rate"),
+            ("wop_name_unit1", "wop_name_unit1"),
+            ("wop_name_unit2", "wop_name_unit2"),
+            ("wop_name_unit3", "wop_name_unit3"),
+            ("wop_name_unit4", "wop_name_unit4"),
+            ("wop_name_unit5", "wop_name_unit5"),
+            ("wop_name_unit6", "wop_name_unit6"),
+            ("wop_name_unit7", "wop_name_unit7"),
+        )
+        for row_index, values in enumerate(other_pollutant_rows):
+            if row_index:
+                page.locator("a:has(img#wp-op-add)").click()
+            for field_name, value_name in other_pollutant_fields:
+                page.locator(f'input[name="{field_name}[]"]').nth(row_index).fill(
+                    values[value_name]
+                )
 
         page.get_by_role("button", name="SAVE PAGE").click()
 
         # Module 4: RA 8749
         # Summary of APSE/APCF
+
         # Process Equipment
         page.locator("input[name=\"rpe_process_equipment[]\"]").first.fill(variables.rpe_process_equipment)
         page.locator("input[name=\"rpe_location[]\"]").first.fill(variables.rpe_location)
@@ -362,6 +377,8 @@ def main() -> None:
         page.locator("input[name=\"rfe_consumend_qty[]\"]").nth(1).fill(variables.rfe_consumend_qty)
         page.locator("input[name=\"rfe_operation_hours[]\"]").nth(1).fill(variables.rfe_operation_hours)
 
+        page.pause() #temporary only
+        
         # Pollution Control Facility
         page.locator("input[name=\"rcf_control_facility[]\"]").first.fill(
             variables.rcf_control_facility
