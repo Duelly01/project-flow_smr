@@ -28,9 +28,12 @@ runs. Update the SMR form defaults and reporting period in `variables.py`.
 3. Modules 1–5 tabs are transferred into `google_sheet_data` in `main()'
 3. The program prints the matching company's fetched row from each tab into the console.
 4. before starting Playwright. Blank data cells are treated as
-`N/A`, except date columns, which use `2000-01-01`, and Module 3 water-pollution
-fields, which are left blank. Password, secret, token, credential, and API-key
-columns are redacted.
+`N/A`, except date columns, which use `2000-01-01`, Module 3 water-pollution,
+conventional/other-pollutant, and air-emission fields, Module 4
+pollution-control-facility fields, and Module 5 water-quality fields, which are
+left blank except for the Module 5 water-quality date, which uses
+`2000-01-01`. Password, secret, token, credential, and API-key columns are
+redacted.
 3. Service-account credentials default to `credentials.json`; set
 `GOOGLE_APPLICATION_CREDENTIALS` to use a different file.
 4. After matching the company, Module 1's mapped columns
@@ -51,4 +54,9 @@ from the matching Company Mastersheet row is entered after selecting the report
 quarter; an empty Notes cell leaves the form field untouched.
 5. Module 5's `Count of Ambient Air Quality Monitoring Stations` value controls
 how many ambient-air monitoring rows are created; blank or `N/A` counts default
-to one row.
+to one row. Each row reads its station description, date, noise level, and TSP
+value from the matching numbered columns. Numbered `Enhancement/Mitigation
+Measure` and `Actions Taken` columns populate the Other ECC Conditions section,
+with one website row created for each numbered pair. Module 5 solid-waste
+quantity, collecting-entity, and management-plan columns populate their
+corresponding fields; blank or `N/A` values are left blank.

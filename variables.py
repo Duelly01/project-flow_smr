@@ -182,42 +182,42 @@ water_pollution_others = ""
 wash_water_floor = ""
 wpwd_outlet_location = "N/A"
 wpwd_water_body_name = "N/A"
-wcp_name = "N/A"
-wcp_unit = "N/A"
-wcp_outlet_no = "N/A"
-wcp_pollution_date = "2000-01-01"
-wcp_flow_rate = "N/A"
-wcp_bod = "N/A"
-wcp_tss = "N/A"
-wcp_color = "N/A"
-wcp_ph = "N/A"
-wcp_oil_grease = "N/A"
-wcp_temp_rise = "N/A"
-wcp_name_unit = "N/A"
-wop_name1 = "N/A"
-wop_name2 = "N/A"
-wop_name3 = "N/A"
-wop_name4 = "N/A"
-wop_name5 = "N/A"
-wop_name6 = "N/A"
-wop_name7 = "N/A"
-wop_unit1 = "N/A"
-wop_unit2 = "N/A"
-wop_unit3 = "N/A"
-wop_unit4 = "N/A"
-wop_unit5 = "N/A"
-wop_unit6 = "N/A"
-wop_unit7 = "N/A"
-wop_outlet_no = "N/A"
-wop_date = "2000-01-01"
-wop_flow_rate = "N/A"
-wop_name_unit1 = "N/A"
-wop_name_unit2 = "N/A"
-wop_name_unit3 = "N/A"
-wop_name_unit4 = "N/A"
-wop_name_unit5 = "N/A"
-wop_name_unit6 = "N/A"
-wop_name_unit7 = "N/A"
+wcp_name = ""
+wcp_unit = ""
+wcp_outlet_no = ""
+wcp_pollution_date = ""
+wcp_flow_rate = ""
+wcp_bod = ""
+wcp_tss = ""
+wcp_color = ""
+wcp_ph = ""
+wcp_oil_grease = ""
+wcp_temp_rise = ""
+wcp_name_unit = ""
+wop_name1 = ""
+wop_name2 = ""
+wop_name3 = ""
+wop_name4 = ""
+wop_name5 = ""
+wop_name6 = ""
+wop_name7 = ""
+wop_unit1 = ""
+wop_unit2 = ""
+wop_unit3 = ""
+wop_unit4 = ""
+wop_unit5 = ""
+wop_unit6 = ""
+wop_unit7 = ""
+wop_outlet_no = ""
+wop_date = ""
+wop_flow_rate = ""
+wop_name_unit1 = ""
+wop_name_unit2 = ""
+wop_name_unit3 = ""
+wop_name_unit4 = ""
+wop_name_unit5 = ""
+wop_name_unit6 = ""
+wop_name_unit7 = ""
 rpe_process_equipment = "N/A"
 rpe_location = "N/A"
 rpe_operation_hours = "N/A"
@@ -227,9 +227,9 @@ rfe_location = "N/A"
 rfe_fuel_used = "N/A"
 rfe_consumend_qty = "N/A"
 rfe_operation_hours = "N/A"
-rcf_control_facility = "N/A"
-rcf_location = "N/A"
-rcf_operation_hours = "N/A"
+rcf_control_facility = ""
+rcf_location = ""
+rcf_operation_hours = ""
 salary_cost_m1 = "N/A"
 salary_cost_m2 = "N/A"
 salary_cost_m3 = "N/A"
@@ -254,20 +254,20 @@ improvement_m3 = "N/A"
 improvement_cost_m1 = "N/A"
 improvement_cost_m2 = "N/A"
 improvement_cost_m3 = "N/A"
-rae_name1 = "N/A"
-rae_name2 = "N/A"
-rae_name3 = "N/A"
-rae_pcf_no = "N/A"
-rae_emission_date = "2000-01-01"
-rae_flow_rate = "N/A"
-rae_co = "N/A"
-rae_ro = "N/A"
-rae_particulates = "N/A"
-rae_sox = "N/A"
-rae_mg_cnm1 = "N/A"
-rae_mg_cnm2 = "N/A"
-rae_mg_cnm3 = "N/A"
-eaq_name1 = "N/A"
+rae_name1 = ""
+rae_name2 = ""
+rae_name3 = ""
+rae_pcf_no = ""
+rae_emission_date = ""
+rae_flow_rate = ""
+rae_co = ""
+rae_ro = ""
+rae_particulates = ""
+rae_sox = ""
+rae_mg_cnm1 = ""
+rae_mg_cnm2 = ""
+rae_mg_cnm3 = ""
+eaq_name1 = "TSP"
 eaq_name2 = "N/A"
 eaq_name3 = "N/A"
 eaq_name4 = "N/A"
@@ -281,6 +281,22 @@ eaq_mg_ncm1 = "N/A"
 eaq_mg_ncm2 = "N/A"
 eaq_mg_ncm3 = "N/A"
 eaq_mg_ncm4 = "N/A"
+sw_avg_quantity_generated_recyclable = ""
+sw_avg_quantity_generated_biodegradable = ""
+sw_avg_quantity_generated_residual = ""
+sw_total_quantity_generated_recyclable = ""
+sw_total_quantity_generated_biodegradable = ""
+sw_total_quantity_generated_residual = ""
+sw_avg_quantity_collected_recyclable = ""
+sw_avg_quantity_collected_biodegradable = ""
+sw_avg_quantity_collected_residual = ""
+sw_total_quantity_collected_recyclable = ""
+sw_total_quantity_collected_biodegradable = ""
+sw_total_quantity_collected_residual = ""
+sw_collecting_entity_recyclable = ""
+sw_collecting_entity_biodegradable = ""
+sw_collecting_entity_residual = ""
+sw_mgmt_plan_desc = ""
 
 report_year = "2026"
 report_quarter = "4th Quarter"
@@ -387,6 +403,24 @@ MODULE_4_FUEL_BURNING_EQUIPMENT_COLUMNS = {
     "Fuel Used": "rfe_fuel_used",
     "Quantity Consumed": "rfe_consumend_qty",
     "Number of Hours of Operation - Fuel Burning Equipment": "rfe_operation_hours",
+}
+MODULE_5_SOLID_WASTE_COLUMNS = {
+    "Average Quantity Generated (tons/ month) - Recyclable": "sw_avg_quantity_generated_recyclable",
+    "Average Quantity Generated (tons/ month) - Biodegradable": "sw_avg_quantity_generated_biodegradable",
+    "Average Quantity Generated (tons/ month) - Residual": "sw_avg_quantity_generated_residual",
+    "Total Quantity Generated (tons/ quarter) - Recyclable": "sw_total_quantity_generated_recyclable",
+    "Total Quantity Generated (tons/ quarter) - Biodegradable": "sw_total_quantity_generated_biodegradable",
+    "Total Quantity Generated (tons/ quarter) - Residual": "sw_total_quantity_generated_residual",
+    "Average Quantity Collected (tons/ month) - Recyclable": "sw_avg_quantity_collected_recyclable",
+    "Average Quantity Collected (tons/ month) - Biodegradable": "sw_avg_quantity_collected_biodegradable",
+    "Average Quantity Collected (tons/ month) - Residual": "sw_avg_quantity_collected_residual",
+    "Total Quantity Collected (tons/quarter) - Recyclable": "sw_total_quantity_collected_recyclable",
+    "Total Quantity Collected (tons/quarter) - Biodegradable": "sw_total_quantity_collected_biodegradable",
+    "Total Quantity Collected (tons/quarter) - Residual": "sw_total_quantity_collected_residual",
+    "Entity in charge of collection - Recyclable": "sw_collecting_entity_recyclable",
+    "Entity in charge of collection - Biodegradable": "sw_collecting_entity_biodegradable",
+    "Entity in charge of collection - Residual": "sw_collecting_entity_residual",
+    "Brief Description of Solid Waste Management Plan": "sw_mgmt_plan_desc",
 }
 MAX_HAZARDOUS_WASTE_INSTANCES = 10
 SITE_INSPECTION_INSTANCE_COUNT = 3
@@ -730,8 +764,14 @@ def load_module_3_values(
         if outlet_column < len(company_row)
         else ""
     ) or "N/A"
-    scalar_values["wcp_outlet_no"] = outlet_number
-    scalar_values["wop_outlet_no"] = outlet_number
+    wcp_outlet_number = (
+        ""
+        if outlet_number.casefold() in {"n/a", "na", "none", "-"}
+        else outlet_number
+    )
+    wop_outlet_number = wcp_outlet_number
+    scalar_values["wcp_outlet_no"] = wcp_outlet_number
+    scalar_values["wop_outlet_no"] = wop_outlet_number
 
     conventional_count = _module_3_report_count(
         "Count for Reports of Wastewater Characteristics for Conventional Pollutants",
@@ -749,7 +789,7 @@ def load_module_3_values(
         normalized_headers,
         company_row,
         {
-            "wcp_outlet_no": outlet_number or "N/A",
+            "wcp_outlet_no": wcp_outlet_number,
             "wcp_flow_rate": globals()["wcp_flow_rate"],
             "wcp_temp_rise": globals()["wcp_temp_rise"],
             "wcp_name_unit": globals()["wcp_name_unit"],
@@ -761,7 +801,7 @@ def load_module_3_values(
         normalized_headers,
         company_row,
         {
-            "wop_outlet_no": outlet_number or "N/A",
+            "wop_outlet_no": wop_outlet_number,
             "wop_flow_rate": globals()["wop_flow_rate"],
             "wop_name_unit3": globals()["wop_name_unit3"],
             "wop_name_unit4": globals()["wop_name_unit4"],
@@ -771,8 +811,6 @@ def load_module_3_values(
         },
     )
 
-    scalar_values["wop_name1"] = "COD"
-    scalar_values["wop_name2"] = "Total Coliform"
     globals().update(scalar_values)
     return conventional_rows, other_rows
 
@@ -828,7 +866,14 @@ def _load_module_3_pollutant_rows(
                 if column_index < len(company_row)
                 else ""
             )
-            if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+            if (
+                not value
+                or value.casefold() in {"n/a", "na", "none", "-"}
+                or (
+                    variable_name in {"wcp_pollution_date", "wop_date"}
+                    and value == DEFAULT_SHEET_DATE
+                )
+            ):
                 value = globals()[variable_name]
             elif variable_name in {"wcp_pollution_date", "wop_date"}:
                 value = _normalize_sheet_date(value, header)
@@ -904,10 +949,10 @@ def _module_4_equipment_count(
     return int(value)
 
 
-def load_module_5_ambient_air_station_count(
+def load_module_5_ambient_air_station_rows(
     company_name: str, worksheet_data: dict[str, list[list[str]]]
-) -> int:
-    """Load the configured ambient-air monitoring station count."""
+) -> list[dict[str, str]]:
+    """Load numbered ambient-air monitoring station values."""
     tab_name = "Module 5: PD 1586"
     normalized_headers, company_row = _find_company_row(
         tab_name, company_name, worksheet_data
@@ -921,14 +966,158 @@ def load_module_5_ambient_air_station_count(
 
     value = company_row[column_index].strip() if column_index < len(company_row) else ""
     if not value or value.casefold() in {"n/a", "na", "none", "-"}:
-        return 1
-
-    count_match = re.fullmatch(r"(\d+)(?:\s+stations?)?", value, re.IGNORECASE)
-    if count_match is None:
-        raise ValueError(
-            f"The Module 5 {column_name!r} value must be a non-negative integer."
+        station_count = 1
+    else:
+        count_match = re.fullmatch(
+            r"(\d+)(?:\s+stations?)?", value, re.IGNORECASE
         )
-    return int(count_match.group(1))
+        if count_match is None:
+            raise ValueError(
+                f"The Module 5 {column_name!r} value must be a non-negative integer."
+            )
+        station_count = int(count_match.group(1))
+
+    column_templates = (
+        ("Station Description ({})", "eaq_station_no"),
+        ("Date ({})", "eaq_air_date"),
+        ("Noise Level (dB) - {}", "eaq_noise_level"),
+        ("TSP (mg/Ncm) - {}", "eaq_mg_ncm1"),
+    )
+    station_rows = []
+    for station_number in range(1, station_count + 1):
+        station_values = {}
+        for header_template, variable_name in column_templates:
+            header = header_template.format(station_number)
+            station_column = normalized_headers.get(_normalize_sheet_text(header))
+            if station_column is None:
+                raise ValueError(
+                    f"Google Sheet's {tab_name!r} tab is missing the {header!r} "
+                    f"column required by the station count ({station_count})."
+                )
+
+            station_value = (
+                company_row[station_column].strip()
+                if station_column < len(company_row)
+                else ""
+            )
+            if (
+                not station_value
+                or station_value.casefold() in {"n/a", "na", "none", "-"}
+                or (
+                    variable_name == "eaq_air_date"
+                    and station_value == DEFAULT_SHEET_DATE
+                )
+            ):
+                station_value = globals()[variable_name]
+            elif variable_name == "eaq_air_date":
+                station_value = _normalize_sheet_date(station_value, header)
+            station_values[variable_name] = station_value
+        station_rows.append(station_values)
+
+    return station_rows
+
+
+def load_module_5_ecc_condition_rows(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> list[dict[str, str]]:
+    """Load numbered Module 5 enhancement-measure and action rows."""
+    tab_name = "Module 5: PD 1586"
+    normalized_headers, company_row = _find_company_row(
+        tab_name, company_name, worksheet_data
+    )
+    measure_columns = {}
+    action_columns = {}
+    for header, column_index in normalized_headers.items():
+        measure_match = re.fullmatch(
+            r"enhancement/mitigation measure \((\d+)\)", header
+        )
+        action_match = re.fullmatch(r"actions taken \((\d+)\)", header)
+        if measure_match:
+            measure_columns[int(measure_match.group(1))] = column_index
+        if action_match:
+            action_columns[int(action_match.group(1))] = column_index
+
+    iteration_numbers = sorted(set(measure_columns) | set(action_columns))
+    if not iteration_numbers:
+        raise ValueError(
+            f"Google Sheet's {tab_name!r} tab is missing the numbered "
+            "'Enhancement/Mitigation Measure (1)' and 'Actions Taken (1)' columns."
+        )
+
+    condition_rows = []
+    for iteration_number in range(1, iteration_numbers[-1] + 1):
+        measure_column = measure_columns.get(iteration_number)
+        action_column = action_columns.get(iteration_number)
+        if measure_column is None:
+            raise ValueError(
+                f"Google Sheet's {tab_name!r} tab is missing the "
+                f"'Enhancement/Mitigation Measure ({iteration_number})' column."
+            )
+        if action_column is None:
+            raise ValueError(
+                f"Google Sheet's {tab_name!r} tab is missing the "
+                f"'Actions Taken ({iteration_number})' column."
+            )
+
+        measure = (
+            company_row[measure_column].strip()
+            if measure_column < len(company_row)
+            else ""
+        )
+        actions = (
+            company_row[action_column].strip()
+            if action_column < len(company_row)
+            else ""
+        )
+        if measure.casefold() in {"n/a", "na", "none", "-"}:
+            measure = ""
+        if actions.casefold() in {"n/a", "na", "none", "-"}:
+            actions = ""
+        if not measure and not actions:
+            continue
+        condition_rows.append(
+            {
+                "enhancement_measure": measure,
+                "actions_taken": actions,
+            }
+        )
+
+    return condition_rows
+
+
+def load_module_5_solid_waste_values(
+    company_name: str, worksheet_data: dict[str, list[list[str]]]
+) -> dict[str, str]:
+    """Load Module 5 solid-waste values into their form variables."""
+    tab_name = "Module 5: PD 1586"
+    normalized_headers, company_row = _find_company_row(
+        tab_name, company_name, worksheet_data
+    )
+    missing_columns = [
+        column_name
+        for column_name in MODULE_5_SOLID_WASTE_COLUMNS
+        if _normalize_sheet_text(column_name) not in normalized_headers
+    ]
+    if missing_columns:
+        raise ValueError(
+            f"Google Sheet's {tab_name!r} tab is missing mapped columns: "
+            + ", ".join(missing_columns)
+        )
+
+    values = {}
+    for column_name, variable_name in MODULE_5_SOLID_WASTE_COLUMNS.items():
+        column_index = normalized_headers[_normalize_sheet_text(column_name)]
+        value = (
+            company_row[column_index].strip()
+            if column_index < len(company_row)
+            else ""
+        )
+        if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+            value = ""
+        values[variable_name] = value
+
+    globals().update(values)
+    return values
 
 
 def _load_module_4_equipment_rows(

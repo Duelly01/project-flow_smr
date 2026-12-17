@@ -101,7 +101,13 @@ def main() -> None:
     process_equipment_rows, fuel_burning_equipment_rows = (
         variables.load_module_4_equipment_rows(company, google_sheet_data)
     )
-    ambient_air_station_count = variables.load_module_5_ambient_air_station_count(
+    ambient_air_station_rows = variables.load_module_5_ambient_air_station_rows(
+        company, google_sheet_data
+    )
+    ecc_condition_rows = variables.load_module_5_ecc_condition_rows(
+        company, google_sheet_data
+    )
+    solid_waste_values = variables.load_module_5_solid_waste_values(
         company, google_sheet_data
     )
 
@@ -388,8 +394,6 @@ def main() -> None:
                     values[value_name]
                 )
 
-        page.pause() #temporary only
-        
         # Pollution Control Facility
         page.locator("input[name=\"rcf_control_facility[]\"]").first.fill(
             variables.rcf_control_facility
@@ -434,8 +438,8 @@ def main() -> None:
         page.locator("input[name=\"improvement_cost_m2[]\"]").fill(variables.improvement_cost_m2)
         page.locator("input[name=\"improvement_cost_m3[]\"]").fill(variables.improvement_cost_m3)
 
-        # Detailed Report of Air Emission Characteristics
 
+        # Detailed Report of Air Emission Characteristics
         page.locator("#rae_name1").fill(variables.rae_name1)
         page.locator("#rae_name2").fill(variables.rae_name2)
         page.locator("#rae_name3").fill(variables.rae_name3)
@@ -457,22 +461,75 @@ def main() -> None:
         # Priming the Table Header for the Air Ambient Report Stuff
         page.locator("#eaq_name1").fill(variables.eaq_name1) # The only value that this will be filled with is TSP
 
+        # Detailed Report of Ambient Air Quality Monitoring Stations
         ambient_air_station_fields = (
-            ("eaq_station_no", variables.eaq_station_no),
-            ("eaq_air_date", variables.eaq_air_date),
-            ("eaq_noise_level", variables.eaq_noise_level),
-            ("eaq_mg_ncm1", variables.eaq_mg_ncm1),
+            "eaq_station_no",
+            "eaq_air_date",
+            "eaq_noise_level",
+            "eaq_mg_ncm1",
         )
-        for station_index in range(ambient_air_station_count):
+        for station_index, values in enumerate(ambient_air_station_rows):
             if station_index:
                 page.locator("a:has(img#ecc-aq-add)").click()
-            for field_name, value in ambient_air_station_fields:
+            for field_name in ambient_air_station_fields:
                 page.locator(f'input[name="{field_name}[]"]').nth(
                     station_index
-                ).fill(value)
+                ).fill(values[field_name])
+
+
+        # Ambient Water Quality Monitoring (if required as part of ECC conditions)
+        for field_index in range(1, 9):
+            page.locator(f"#ewq_name{field_index}").fill("")
+            page.locator(f"#ewq_unit{field_index}").fill("")
+
+        page.locator('input[name="ewq_station_no[]"]').fill("")
+        page.locator('input[name="ewq_water_date[]"]').fill(
+            variables.DEFAULT_SHEET_DATE
+        )
+        for field_index in range(1, 9):
+            page.locator(f'input[name="ewq_name_unit{field_index}[]"]').fill("")
+        
+        # Other ECC Conditions
+        """ for row_index, values in enumerate(ecc_condition_rows):
+            if row_index:
+                page.locator("a:has(img#ecc-other-add)").click()
+            page.locator(
+                f'input[name="eoc_compliance_status[{row_index}]"][value="1"]'
+            ).check()
+            page.locator('input[name="eoc_ecc_conditions[]"]').nth(row_index).fill(values["enhancement_measure"])
+            page.locator('input[name="eoc_actions_taken[]"]').nth(row_index).fill(values["actions_taken"])
+        """
+
+        # Environmental Management Plan/Program
+        for row_index, values in enumerate(ecc_condition_rows):
+            if row_index:
+                page.locator("a:has(img#ecc-emp-add)").click()
+            page.locator(f'input[name="eep_implementation_status[{row_index}]"][value="1"]').check()
+            page.locator('input[name="eep_enhancement_measures[]"]').nth(row_index).fill(values["enhancement_measure"])
+            page.locator('textarea[name="eep_actions_taken[]"]').nth(row_index).fill(values["actions_taken"])
 
         page.pause()
+        for field_id in (
+            "sw_avg_quantity_generated_recyclable",
+            "sw_avg_quantity_generated_biodegradable",
+            "sw_avg_quantity_generated_residual",
+            "sw_total_quantity_generated_recyclable",
+            "sw_total_quantity_generated_biodegradable",
+            "sw_total_quantity_generated_residual",
+            "sw_avg_quantity_collected_recyclable",
+            "sw_avg_quantity_collected_biodegradable",
+            "sw_avg_quantity_collected_residual",
+            "sw_total_quantity_collected_recyclable",
+            "sw_total_quantity_collected_biodegradable",
+            "sw_total_quantity_collected_residual",
+            "sw_collecting_entity_recyclable",
+            "sw_collecting_entity_biodegradable",
+            "sw_collecting_entity_residual",
+            "sw_mgmt_plan_desc",
+        ):
+            page.locator(f"#{field_id}").fill(solid_waste_values[field_id])
 
+        page.pause()
         browser.close()
 
 
