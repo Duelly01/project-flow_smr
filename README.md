@@ -6,15 +6,17 @@ A minimal Python script using Playwright's synchronous API.
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m playwright install chromium
+.\.venv\Scripts\python.exe -m pip install gspread playwright
+.\.venv\Scripts\python.exe -m playwright install chromium
 ```
+
+Using the virtual environment's executable directly avoids relying on the
+Windows `python` command or PowerShell script activation policies.
 
 ## Run
 
 ```powershell
-python main.py
+.\.venv\Scripts\python.exe main.py
 ```
 
 Edit the URL and browser actions in `main.py` to automate your page. Set
@@ -46,9 +48,13 @@ entries from the numbered `Date Conducted`, `Premises/Area Inspected`,
 `Findings and Observations`, and `Corrective Action Taken` columns. The
 Module 3 water-pollution values and numbered conventional/other pollutant
 reports are also read from the matching company row; each report count controls
-how many form rows are created. Module 4 process-equipment and fuel-burning
-equipment counts likewise control their form rows, with equipment values read
-from their numbered columns. The CCO/importer report section is filled only
+how many form rows are created. Other-pollutant reports use a date column plus
+numbered `Name`, `Unit`, and `Value` columns. Distinct names across report dates
+are aligned into shared form columns, and a repeated pollutant must keep the
+same unit. Duplicate names in reports dated `2000-01-01` are kept as separate
+columns. Module 4 process-equipment and fuel-burning equipment counts
+likewise control their form rows, with equipment values read from their
+numbered columns. The CCO/importer report section is filled only
 when the matching company is marked as an importer. A non-empty `Notes` value
 from the matching Company Mastersheet row is entered after selecting the report
 quarter; an empty Notes cell leaves the form field untouched.

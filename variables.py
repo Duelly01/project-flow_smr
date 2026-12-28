@@ -795,8 +795,7 @@ def load_module_3_values(
             "wcp_name_unit": globals()["wcp_name_unit"],
         },
     )
-    other_rows = _load_module_3_pollutant_rows(
-        MODULE_3_OTHER_POLLUTANT_COLUMNS,
+    other_rows, other_pollutant_labels = _load_module_3_other_pollutant_rows(
         other_count,
         normalized_headers,
         company_row,
@@ -812,7 +811,173 @@ def load_module_3_values(
     )
 
     globals().update(scalar_values)
+    globals().update(other_pollutant_labels)
     return conventional_rows, other_rows
+
+
+def _load_module_3_other_pollutant_rows(
+    instance_count: int,
+    normalized_headers: dict[str, int],
+    company_row: list[str],
+    default_values: dict[str, str],
+) -> tuple[list[dict[str, str]], dict[str, str]]:
+    """Load new per-report pollutant columns or the legacy fixed columns."""
+    if _normalize_sheet_text("Date (1) - Other Pollutants") not in normalized_headers:
+        return (
+            _load_module_3_pollutant_rows(
+                MODULE_3_OTHER_POLLUTANT_COLUMNS,
+                instance_count,
+                normalized_headers,
+                company_row,
+                default_values,
+            ),
+            {},
+        )
+
+    report_data: list[tuple[str, dict[tuple[str, int], str]]] = []
+    pollutant_slots: dict[tuple[str, int], int] = {}
+    pollutant_details: dict[tuple[str, int], tuple[str, str]] = {}
+    for report_number in range(1, instance_count + 1):
+        date_header = f"Date ({report_number}) - Other Pollutants"
+        date_column = normalized_headers.get(_normalize_sheet_text(date_header))
+        if date_column is None:
+            raise ValueError(
+                f"Google Sheet's Module 3 tab is missing the {date_header!r} "
+                f"column required by its report count ({instance_count})."
+            )
+        date_value = (
+            company_row[date_column].strip()
+            if date_column < len(company_row)
+            else ""
+        )
+        is_default_report_date = False
+        if (
+            not date_value
+            or date_value.casefold() in {"n/a", "na", "none", "-"}
+            or date_value == DEFAULT_SHEET_DATE
+        ):
+            report_date = globals()["wop_date"]
+            is_default_report_date = date_value == DEFAULT_SHEET_DATE
+        else:
+            report_date = _normalize_sheet_date(date_value, date_header)
+            is_default_report_date = report_date == DEFAULT_SHEET_DATE
+
+        report_values = {}
+        report_name_occurrences = {}
+        for pollutant_number in range(1, 8):
+            pollutant_columns: dict[str, int] = {}
+            for field in ("Name", "Unit", "Value"):
+                header = (
+                    f"{field} - Other Pollutants - Date "
+                    f"({report_number}) - {pollutant_number}"
+                )
+                column = normalized_headers.get(_normalize_sheet_text(header))
+                if column is not None:
+                    pollutant_columns[field] = column
+            if not pollutant_columns:
+                continue
+            for missing_field in ("Name", "Unit", "Value"):
+                if missing_field in pollutant_columns:
+                    continue
+                missing_header = (
+                    f"{missing_field} - Other Pollutants - Date "
+                    f"({report_number}) - {pollutant_number}"
+                )
+                raise ValueError(
+                    f"Google Sheet's Module 3 tab is missing the "
+                    f"{missing_header!r} column."
+                )
+
+            name_column = pollutant_columns["Name"]
+            unit_column = pollutant_columns["Unit"]
+            value_column = pollutant_columns["Value"]
+            name = (
+                company_row[name_column].strip()
+                if name_column < len(company_row)
+                else ""
+            )
+            unit = (
+                company_row[unit_column].strip()
+                if unit_column < len(company_row)
+                else ""
+            )
+            value = (
+                company_row[value_column].strip()
+                if value_column < len(company_row)
+                else ""
+            )
+            if not name or name.casefold() in {"n/a", "na", "none", "-"}:
+                if value and value.casefold() not in {"n/a", "na", "none", "-"}:
+                    raise ValueError(
+                        f"Module 3 report {report_number}, pollutant "
+                        f"{pollutant_number} has a value but no pollutant name."
+                    )
+                continue
+
+            name_key = _normalize_sheet_text(name)
+            name_occurrence = report_name_occurrences.get(name_key, 0)
+            report_name_occurrences[name_key] = name_occurrence + 1
+            if name_occurrence and not is_default_report_date:
+                raise ValueError(
+                    f"Module 3 report {report_number} contains duplicate "
+                    f"pollutant name {name!r}."
+                )
+            pollutant_key = (name_key, name_occurrence)
+            if pollutant_key not in pollutant_slots:
+                if len(pollutant_slots) == 7:
+                    raise ValueError(
+                        "Module 3 other-pollutant reports contain more than "
+                        "seven distinct pollutants; the form supports at most seven."
+                    )
+                pollutant_slots[pollutant_key] = len(pollutant_slots) + 1
+                pollutant_details[pollutant_key] = (name, "")
+
+            existing_name, existing_unit = pollutant_details[pollutant_key]
+            if unit and unit.casefold() not in {"n/a", "na", "none", "-"}:
+                if (
+                    existing_unit
+                    and existing_unit.casefold() != unit.casefold()
+                ):
+                    raise ValueError(
+                        f"Module 3 pollutant {existing_name!r} has inconsistent "
+                        "unit values across report dates."
+                    )
+                pollutant_details[pollutant_key] = (existing_name, unit)
+
+            report_values[pollutant_key] = value
+
+        report_data.append((report_date, report_values))
+
+    pollutant_labels = {}
+    for pollutant_number in range(1, 8):
+        if pollutant_number <= len(pollutant_slots):
+            name_key = next(
+                name
+                for name, slot in pollutant_slots.items()
+                if slot == pollutant_number
+            )
+            name, unit = pollutant_details[name_key]
+        else:
+            name, unit = "", ""
+        pollutant_labels[f"wop_name{pollutant_number}"] = name
+        pollutant_labels[f"wop_unit{pollutant_number}"] = unit
+
+    pollutant_rows = []
+    for report_date, report_values in report_data:
+        instance_values = default_values.copy()
+        instance_values["wop_date"] = report_date
+        for pollutant_number in range(1, 8):
+            variable_name = f"wop_name_unit{pollutant_number}"
+            instance_values[variable_name] = ""
+        for pollutant_key, value in report_values.items():
+            pollutant_number = pollutant_slots[pollutant_key]
+            variable_name = f"wop_name_unit{pollutant_number}"
+            if not value or value.casefold() in {"n/a", "na", "none", "-"}:
+                value = globals()[variable_name]
+            instance_values[variable_name] = value
+        pollutant_rows.append(instance_values)
+
+    return pollutant_rows, pollutant_labels
 
 
 def _module_3_report_count(
