@@ -311,7 +311,7 @@ GOOGLE_SHEET_TABS = (
     "Module 5: PD 1586",
 )
 
-DEFAULT_GOOGLE_SHEET_ID = "17rP5gMgMhnkvLpFeBKgzOGZmFRsOL6m5rwT41Surqh4"
+
 
 MODULE_1_COLUMN_TO_VARIABLE = {
     "Discharge Permit Number": "pd984_po_no_permits",
@@ -429,10 +429,6 @@ DEFAULT_SHEET_DATE = "2000-01-01"
 
 def load_from_google_sheet() -> dict[str, list[list[str]]]:
     """Load raw rows from the configured Google Sheet tabs."""
-    spreadsheet_id = os.environ.get("GOOGLE_SHEETS_ID") or DEFAULT_GOOGLE_SHEET_ID
-    if not spreadsheet_id:
-        return {}
-
     # Loads the Google Cloud API Account Credentials
     credentials_path = Path(
         os.environ.get(
@@ -449,6 +445,13 @@ def load_from_google_sheet() -> dict[str, list[list[str]]]:
 
     with credentials_path.open(encoding="utf-8-sig") as credentials_file:
         credentials_info = json.load(credentials_file)
+
+    spreadsheet_id = credentials_info.get("google_sheet_id")
+    if not isinstance(spreadsheet_id, str) or not spreadsheet_id.strip():
+        raise ValueError(
+            f"Set a non-empty google_sheet_id in {credentials_path}."
+        )
+    spreadsheet_id = spreadsheet_id.strip()
 
     client = gspread.service_account_from_dict(
         credentials_info,

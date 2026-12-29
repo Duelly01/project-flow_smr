@@ -25,7 +25,7 @@ runs. Update the SMR form defaults and reporting period in `variables.py`.
 
 ## Google Sheets data
 
-1. Set `GOOGLE_SHEETS_ID` to the spreadsheet ID.
+1. Set `google_sheet_id` in `credentials.json` to the spreadsheet ID.
 2. The script reads the `Company Mastersheet`
 3. Modules 1–5 tabs are transferred into `google_sheet_data` in `main()'
 3. The program prints the matching company's fetched row from each tab into the console.
@@ -36,8 +36,8 @@ pollution-control-facility fields, and Module 5 water-quality fields, which are
 left blank except for the Module 5 water-quality date, which uses
 `2000-01-01`. Password, secret, token, credential, and API-key columns are
 redacted.
-3. Service-account credentials default to `credentials.json`; set
-`GOOGLE_APPLICATION_CREDENTIALS` to use a different file.
+3. Service-account credentials and `google_sheet_id` default to
+`credentials.json`; set `GOOGLE_APPLICATION_CREDENTIALS` to use a different file.
 4. After matching the company, Module 1's mapped columns
 populate the corresponding form variables; date values are normalized to
 `YYYY-MM-DD`. Module 2 reads the importer and hazardous-waste-treater Boolean
